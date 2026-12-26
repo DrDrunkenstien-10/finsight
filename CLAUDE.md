@@ -44,6 +44,16 @@ npm run generate:api                          # API types; needs the backend run
 
 Keep TypeScript on 5.9: `openapi-typescript` and `typescript-eslint` don't support 7 yet.
 
+## Git workflow
+
+- `main` must always build and pass tests. Don't commit to it directly; create a short-lived branch from an up-to-date `main`.
+- Name branches `<type>/<short-description>` in kebab-case, with type `feature`, `fix`, `docs`, `refactor`, `test` or `chore`, for example `feature/csv-import`.
+- Keep each branch to one feature or fix, and each commit to one logical change. Use imperative commit subjects ("Add account API") and mention requirement IDs (`ACC-5`) in the commit body where they apply.
+- Before merging, bring the branch up to date with `main` and run the checks for each part you changed: `./mvnw test` for the backend; typecheck, lint, format check, tests and build for the frontend.
+- Commit, push and merge only when the user asks. Never force-push `main`.
+- Delete the branch after it is merged.
+- Never edit a Flyway migration that has been merged to `main`; add a new one. Check that its version number isn't already used on `main` before merging.
+
 ## Planned architecture
 
 Caddy (HTTPS) → one Spring Boot JAR serving both the REST API (`/api/v1`) and the built React app as static files (unknown non-API paths return `index.html`) → a SQLite file on a Docker volume. Everything is same-origin, so there is no CORS setup. In development, Vite on `:5173` proxies `/api/*` to the backend on `:8080`. Frontend API types are generated from the backend's OpenAPI spec.
