@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Database** | SQLite 3.37 or later (bundled with `sqlite-jdbc`) |
 | **Migrations** | Flyway: `V1__initial_schema.sql`, `V2__seed_categories.sql` |
-| **Related** | [REQUIREMENTS.md](REQUIREMENTS.md) |
+| **Related** | [REQUIREMENTS.md](../requirements/REQUIREMENTS.md) |
 
 ---
 
@@ -23,7 +23,7 @@
 | Enums | `TEXT` with a `CHECK (... IN (...))`, upper-case values matching the Java enum names. |
 | Names | Compared case-insensitively (`COLLATE NOCASE`), so "Groceries" and "groceries" count as duplicates. |
 | Naming | `snake_case`, singular table names, foreign keys named `<table>_id`. `transaction` is an SQL keyword, so that table is `txn`. |
-| Ownership | No `user_id` columns: each install has one user (see [REQUIREMENTS.md §9](REQUIREMENTS.md)). |
+| Ownership | No `user_id` columns: each install has one user (see [REQUIREMENTS.md §9](../requirements/REQUIREMENTS.md)). |
 
 ---
 

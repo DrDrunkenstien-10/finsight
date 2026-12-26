@@ -260,7 +260,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 |---|---|
 | MNT-1 | The backend publishes an OpenAPI specification. Frontend TypeScript API types are generated from it. |
 | MNT-2 | Backend business logic (balances, budgets, savings rate, CSV parsing, duplicate detection) has unit tests. API endpoints have integration tests. |
-| MNT-3 | Code is in one repository with separate `backend/` and `frontend/` folders. |
+| MNT-3 | Code is in one repository with separate `finsight-backend/` and `finsight-frontend/` folders. |
 | MNT-4 | The project builds and runs with a single `docker compose up` command. |
 
 ---
@@ -270,7 +270,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 ### 6.1 Backend
 | Area | Technology |
 |---|---|
-| Language | Java 21 (LTS) |
+| Language | Java 17 (LTS) |
 | Build | Maven |
 | Framework | Spring Boot, Spring Web (REST) |
 | Security | Spring Security (session-based authentication) |
@@ -351,7 +351,7 @@ finsight/
 A multi-stage `Dockerfile`:
 1. **Node stage:** installs frontend dependencies and runs `npm run build`.
 2. **Maven stage:** copies the built frontend into Spring Boot's static resources and builds the JAR.
-3. **Runtime stage:** a slim Eclipse Temurin JRE 21 image that runs the JAR as a non-root user.
+3. **Runtime stage:** a slim Eclipse Temurin JRE 17 image that runs the JAR as a non-root user.
 
 ### 7.4 Deployment
 - `docker-compose.yml` defines two services, `app` and `caddy`, plus volumes for the app data and Caddy's certificates.
