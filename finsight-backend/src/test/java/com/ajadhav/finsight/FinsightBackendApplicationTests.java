@@ -1,13 +1,10 @@
 package com.ajadhav.finsight;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class FinsightBackendApplicationTests {
+class FinsightBackendApplicationTests extends IntegrationTest {
 
 	@Test
 	void contextLoads() {
 	}
-
 }

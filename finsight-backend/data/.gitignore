@@ -1,0 +1,3 @@
+# SQLite does not create folders, so keep this one in Git but never its contents.
+*
+!.gitignore
