@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Finsight is a self-hosted, single-user personal finance manager for India (INR only), to be deployed with Docker and used as a PWA.
 
-**Current state:** `finsight-backend/` is a bare Spring Boot skeleton (only `spring-boot-starter`, so it starts and exits; no web server yet). The frontend, Docker files, migrations and most dependencies described in the docs don't exist yet. Check `pom.xml` before assuming a library is available.
+**Current state:** `finsight-backend/` is a bare Spring Boot skeleton (only `spring-boot-starter`, so it starts and exits; no web server yet). `finsight-frontend/` is an app shell: navigation, theming, money/date helpers, API client and PWA support, with placeholder pages and no real data. The Docker files, migrations and many dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
 
 The design is specified in two documents under `docs/`. Read the relevant section before implementing a feature:
 
@@ -27,7 +27,22 @@ Run from `finsight-backend/` (needs JDK 17+):
 ./mvnw clean package                          # build the JAR
 ```
 
-No linter or formatter is configured.
+No linter or formatter is configured for the backend.
+
+Run from `finsight-frontend/` (needs Node 24: `nvm use`):
+
+```bash
+npm ci                                        # install dependencies
+npm run dev                                   # dev server on :5173
+npm test                                      # all tests
+npm test -- src/lib/money.test.ts             # one test file
+npm run typecheck && npm run lint && npm run format:check
+npm run format                                # apply Prettier
+npm run build                                 # production build in dist/
+npm run generate:api                          # API types; needs the backend running with springdoc
+```
+
+Keep TypeScript on 5.9: `openapi-typescript` and `typescript-eslint` don't support 7 yet.
 
 ## Planned architecture
 
