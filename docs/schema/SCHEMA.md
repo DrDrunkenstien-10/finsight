@@ -170,6 +170,8 @@ A saved CSV column mapping for a bank's statement format. Column positions start
 |---|---|
 | Sessions | In memory (Spring Security). Lost on restart, which only means signing in again. |
 | Remember me | Spring Security's token-based remember-me: a signed cookie, no table. Changing the password invalidates it. |
+| Remember-me signing key | `remember-me.key` in the data folder, created on first start. Deleting it only means signing in again. |
+| Setup code | In memory, written to the log on startup until setup is complete. |
 | Login rate limiting | In memory. |
 | Account balances, goal progress, budget spending | Calculated by queries. |
 | Migration history | `flyway_schema_history`, created by Flyway. |

@@ -90,6 +90,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | AUTH-9 | Users can change their password while signed in (current password required). | Should |
 | AUTH-10 | A forgotten password can be reset by the server administrator with a documented command (for example `docker exec <container> reset-password`). There is no email reset. | Must |
 | AUTH-11 | When the session expires, the UI redirects to the sign-in screen and returns the user to the page they were on after signing in. | Should |
+| AUTH-12 | The setup screen also asks for a **setup code**, which the app writes to its log on startup while no user exists. This stops a stranger from claiming a new install. | Must |
 
 ### 4.2 Accounts (ACC)
 
@@ -362,8 +363,9 @@ A multi-stage `Dockerfile`:
 | `DOMAIN` | Public domain name for Caddy and HTTPS | `localhost` |
 | `TZ` | App time zone | `Asia/Kolkata` |
 | `SESSION_TIMEOUT` | Idle session timeout | `30m` |
+| `DATA_DIR` | Existing folder for the database and the remember-me key | `./data` (`/data` in Docker) |
 
-- **Install:** clone the repository (or download the compose files), set `DOMAIN` in `.env`, point the domain's DNS at the server, run `docker compose up -d`, open `https://<DOMAIN>` and complete the setup screen.
+- **Install:** clone the repository (or download the compose files), set `DOMAIN` in `.env`, point the domain's DNS at the server, run `docker compose up -d`, open `https://<DOMAIN>` and complete the setup screen with the setup code from `docker compose logs app`.
 - **Update:** `docker compose pull && docker compose up -d`. Migrations run automatically.
 - **Local use:** with `DOMAIN=localhost`, Caddy serves HTTPS with a locally trusted certificate.
 
