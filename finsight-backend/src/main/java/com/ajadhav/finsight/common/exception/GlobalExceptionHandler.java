@@ -8,6 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -36,6 +39,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		problem.setDetail("Validation failed");
 		problem.setProperty("errors", errors);
 		return handleExceptionInternal(ex, problem, headers, status, request);
+	}
+
+	/** Doesn't reveal whether the username or the password was wrong. */
+	@ExceptionHandler(BadCredentialsException.class)
+	public ProblemDetail handleBadCredentials(BadCredentialsException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Incorrect username or password");
+	}
+
+	/** No session, or an expired one. */
+	@ExceptionHandler(AuthenticationException.class)
+	public ProblemDetail handleUnauthenticated(AuthenticationException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Sign in to continue");
+	}
+
+	/** In practice, a missing or outdated CSRF token. */
+	@ExceptionHandler(AccessDeniedException.class)
+	public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Request refused. Reload the page and try again.");
 	}
 
 	/** Logs anything unexpected and hides the cause from the client. */
