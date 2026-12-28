@@ -52,9 +52,11 @@ Each install serves **one user** with one login. Users do not share data between
 6. Backup, restore and export
 7. India localisation (INR, number grouping, dates)
 8. Installable PWA with a responsive UI
-9. Docker-based deployment with automatic HTTPS
+9. Google Pay statement import (PDF)
+10. Docker-based deployment with automatic HTTPS
 
 ### 3.2 Out of scope (planned for later releases)
+- Importing PDF statements other than Google Pay's
 - CSV statement import, monthly budgets and savings goals (planned for v1.1, see [§11.1](#111-v11-requirements))
 - `Credit card` and `Savings` account types (a savings account at a bank is recorded as `Bank`)
 - Investments (stocks, mutual funds/SIPs, FDs, PPF, gold), dividends, returns
@@ -115,6 +117,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | TXN-7 | Each transaction in the list shows date, description, category, account, and amount (income in green, expenses in red, transfers neutral). | Must |
 | TXN-8 | A quick **Add transaction** action is available from every screen, as a floating button on small screens. | Must |
 | TXN-9 | The add form remembers the last account used and defaults the date to today. Only the account's ID is kept on the device. | Should |
+| TXN-10 | Transactions imported from a statement are marked as imported. | Should |
 
 ### 4.4 Categories (CAT)
 
@@ -143,7 +146,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 
 | ID | Requirement | Priority |
 |---|---|---|
-| DATA-1 | Users can download a full **JSON backup** of all their data (accounts, transactions, categories). The backup includes a format version. | Must |
+| DATA-1 | Users can download a full **JSON backup** of all their data (accounts, transactions with their UPI transaction IDs, categories, remembered Google Pay account matches). The backup includes a format version. | Must |
 | DATA-2 | Users can **restore** from a JSON backup. Restoring replaces all existing data, requires explicit confirmation, and is all-or-nothing. | Must |
 | DATA-3 | Users can export transactions to **CSV**, using the current list filters. | Must |
 | DATA-4 | The README documents how to back up the SQLite database file directly and how to schedule off-server backups. | Must |
@@ -170,6 +173,26 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | PWA-5 | When a new version is deployed, the app shows "A new version is available" with a **Reload** button. | Must |
 | PWA-6 | All screens work on widths from 360 px (phones) to large desktop monitors. On phones, navigation uses a bottom bar or menu, and adding a transaction takes at most two taps from any screen. | Must |
 
+### 4.9 Google Pay statement import (GPAY)
+
+The statement layout below is assumed and must be confirmed against a real statement before development starts.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| GPAY-1 | Users can upload a monthly transaction statement PDF from Google Pay (India), up to 5 MB. | Must |
+| GPAY-2 | The app reads each transaction's date, amount, direction (paid or received), payee or payer name, UPI transaction ID and bank account. | Must |
+| GPAY-3 | The user matches each bank account named in the statement to an active Finsight account. The match is remembered for later imports and can be changed. | Must |
+| GPAY-4 | Before importing, the app shows a review table with each row's date, description, category, account, amount and type, and any rows that could not be read with the reason. Nothing is saved until the user confirms. | Must |
+| GPAY-5 | Money paid becomes an expense and money received becomes income. The payee or payer name becomes the description. Converting an imported row to a transfer is done afterwards by editing the transaction. | Must |
+| GPAY-6 | Imported rows get the **Uncategorised** category. In the review table the user can set a category per row and leave out any row. | Must |
+| GPAY-7 | The UPI transaction ID is stored with the transaction and kept when it is edited. A row whose ID is already stored is marked **already imported** and cannot be imported again. | Must |
+| GPAY-8 | A row that matches a transaction without a UPI transaction ID (for example one entered by hand) on account, date, amount and type is flagged as a **possible duplicate** and skipped by default. The user can include it. | Must |
+| GPAY-9 | After import, a summary shows how many rows were imported, skipped and could not be read. | Must |
+| GPAY-10 | An import is all-or-nothing: if saving fails, no rows from that file are saved. | Must |
+| GPAY-11 | A file that is not a Google Pay statement, is password-protected or has no readable text is rejected with a clear message. | Must |
+| GPAY-12 | The PDF is processed on the server and is never stored, logged or sent anywhere else. | Must |
+| GPAY-13 | If the statement shows total amounts paid and received, the app compares them with the rows it read and warns about any difference. | Should |
+
 ---
 
 ## 5. Non-functional requirements
@@ -192,12 +215,13 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | PERF-2 | API responses for lists and dashboard data take under 500 ms on a 1 vCPU / 1 GB RAM VPS with 50,000 transactions. |
 | PERF-3 | The installed PWA's first screen appears in under 2 seconds on a typical 4G connection. |
 | PERF-5 | The whole stack runs within 1 GB of RAM. |
+| PERF-6 | A Google Pay statement with 500 transactions is ready for review in under 10 seconds on a 1 vCPU / 1 GB RAM VPS. |
 
 ### 5.3 Reliability and data integrity
 | ID | Requirement |
 |---|---|
 | REL-1 | Amounts are stored as whole paise (integers), never floating-point numbers. |
-| REL-2 | Operations that change several records (transfers, restores, category reassignment) are atomic. |
+| REL-2 | Operations that change several records (transfers, imports, restores, category reassignment) are atomic. |
 | REL-3 | Database schema changes are applied automatically on startup through versioned migrations. Upgrading never loses data. |
 | REL-4 | Data is stored in a Docker volume and survives container restarts, image updates and re-creation. |
 | REL-5 | The app is restarted automatically by Docker if it crashes (`restart: unless-stopped`). |
@@ -216,7 +240,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | ID | Requirement |
 |---|---|
 | MNT-1 | The backend publishes an OpenAPI specification. Frontend TypeScript API types are generated from it. |
-| MNT-2 | Backend business logic (balances, savings rate) has unit tests. API endpoints have integration tests. |
+| MNT-2 | Backend business logic (balances, savings rate, Google Pay statement parsing, duplicate detection) has unit tests. API endpoints have integration tests. |
 | MNT-3 | Code is in one repository with separate `finsight-backend/` and `finsight-frontend/` folders. |
 | MNT-4 | The project builds and runs with a single `docker compose up` command. |
 
@@ -235,6 +259,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | Data access | Spring Data JPA, Hibernate with the community SQLite dialect |
 | Migrations | Flyway |
 | CSV export | Apache Commons CSV |
+| PDF text extraction | Apache PDFBox |
 | Validation | Jakarta Bean Validation (`spring-boot-starter-validation`) |
 | API documentation | springdoc-openapi |
 | Testing | JUnit 5, Spring Boot Test, MockMvc |
@@ -345,7 +370,7 @@ A multi-stage `Dockerfile`:
 | IDs | Numeric, generated by the database |
 
 ### 8.1 Database schema
-The tables, constraints, indexes and initial migrations are defined in [SCHEMA.md](../schema/SCHEMA.md). The initial migration already creates the tables for budgets, savings goals and import profiles; they stay unused until v1.1.
+The tables, constraints, indexes and initial migrations are defined in [SCHEMA.md](../schema/SCHEMA.md). The initial migration already creates the tables for budgets, savings goals and import profiles; they stay unused until v1.1. Google Pay import needs a new migration for the UPI transaction ID and the remembered account matches.
 
 ---
 
@@ -353,6 +378,7 @@ The tables, constraints, indexes and initial migrations are defined in [SCHEMA.m
 
 1. **One user per install.** Each install has exactly one login. Multiple users with separate data are out of scope for v1.
 2. Self-hosters can use Docker, edit a `.env` file and configure DNS for a domain.
+3. Google Pay statements are downloaded by the user as PDFs with selectable text. A change to Google's layout may require an app update.
 
 ---
 
@@ -364,7 +390,8 @@ v1 is ready when:
 3. The app can be installed as a PWA on an Android phone, an iPhone and a desktop browser.
 4. A backup taken on one install restores correctly on a fresh install.
 5. Upgrading from one build to a newer one keeps all data.
-6. The non-functional requirements in section 5 are met, including the performance targets with 50,000 transactions.
+6. A real Google Pay monthly statement imports correctly, and importing it again adds nothing.
+7. The non-functional requirements in section 5 are met, including the performance targets with 50,000 transactions.
 
 ---
 
@@ -374,7 +401,7 @@ v1 is ready when:
 |---|---|
 | v1.1 | CSV statement import, monthly budgets and savings goals (specified in §11.1); recurring transactions and reminders; auto-categorisation rules for imports; ready-made import profiles for common Indian banks |
 | v1.2 | Investments: holdings, manual prices, gain/loss, allocation; investments included in net worth |
-| Later | Credit card and savings account types; two-factor authentication (TOTP); multiple users; offline entry with sync; PDF/Excel statement import; attachments; tax summaries |
+| Later | Credit card and savings account types; two-factor authentication (TOTP); multiple users; offline entry with sync; bank PDF and Excel statement import; attachments; tax summaries |
 
 ### 11.1 v1.1 requirements
 
@@ -422,17 +449,16 @@ These features were moved out of v1. Their requirement IDs are unchanged. Here, 
 
 | ID | Requirement | Priority |
 |---|---|---|
-| TXN-10 | Transactions imported from CSV are marked as imported. | Should |
 | DASH-7 | A budget overview shows the current month's budgets that are at warning level or over budget. | Should |
 | DASH-9 | A savings goals summary shows active goals and their progress. | Should |
 | DATA-6 | The JSON backup and restore also cover budgets, goals, contributions and import profiles. | Must |
 | PERF-4 | A 5 MB CSV file imports in under 10 seconds. | Must |
 
-MNT-2 also applies to the budget, CSV parsing and duplicate detection logic.
+MNT-2 also applies to the budget and CSV parsing logic.
 
 #### Assumptions
 
-- Bank statements can be exported as CSV from the bank's net-banking site. PDF and Excel statements are not supported in v1.1.
+- Bank statements can be exported as CSV from the bank's net-banking site. Bank statements in PDF or Excel format are not supported in v1.1.
 
 #### Acceptance criteria
 
