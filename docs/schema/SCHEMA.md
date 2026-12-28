@@ -69,7 +69,7 @@ The single login for this install. The application allows creating it only when 
 |---|---|---|
 | id | INTEGER | Primary key |
 | name | TEXT | Required, unique (case-insensitive), 1–100 characters |
-| type | TEXT | `BANK`, `CASH`, `CREDIT_CARD`, `SAVINGS` |
+| type | TEXT | `BANK` or `CASH` in v1 (enforced in the application). The `CHECK` also allows `CREDIT_CARD` and `SAVINGS`, which are reserved for a later release. |
 | opening_balance | INTEGER | Paise, may be negative, default 0 |
 | archived | INTEGER | 0 or 1, default 0 |
 | created_at, updated_at | TEXT | Required |
@@ -194,7 +194,6 @@ LEFT JOIN txn t ON t.account_id = a.id OR t.to_account_id = a.id
 WHERE a.id = :accountId
 GROUP BY a.id;
 ```
-Credit cards follow the same rule: spending on the card makes its balance more negative, and a transfer from a bank account to the card pays it down.
 
 **Budget limit for a month**
 ```sql

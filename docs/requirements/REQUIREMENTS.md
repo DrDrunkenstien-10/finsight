@@ -11,13 +11,13 @@
 
 ## 1. Overview
 
-Finsight is a self-hosted personal finance manager for tracking income, spending and savings across bank accounts, cash and credit cards. It is a web app installed with Docker on a server the user controls (for example a VPS). It can be used from any device through the browser or installed as a Progressive Web App (PWA).
+Finsight is a self-hosted personal finance manager for tracking income, spending and savings across bank accounts and cash. It is a web app installed with Docker on a server the user controls (for example a VPS). It can be used from any device through the browser or installed as a Progressive Web App (PWA).
 
 v1 is built for India: all amounts are in Indian Rupees (₹, INR) and follow Indian formatting conventions.
 
 ### 1.1 Goals
 - Show at a glance where money comes from, where it goes, and how much is being saved.
-- Track balances across multiple accounts (for example SBI, Bank of Baroda, cash, credit cards) in one place.
+- Track balances across multiple accounts (for example SBI, Bank of Baroda, cash) in one place.
 - Keep financial data entirely under the user's control: no third-party cloud services and no bank credentials.
 - Make day-to-day entry quick on both phone and desktop.
 - Be easy for technical users to self-host with Docker.
@@ -58,6 +58,7 @@ Each install serves **one user** with one login. Users do not share data between
 12. Docker-based deployment with automatic HTTPS
 
 ### 3.2 Out of scope (planned for later releases)
+- `Credit card` and `Savings` account types (a savings account at a bank is recorded as `Bank`)
 - Investments (stocks, mutual funds/SIPs, FDs, PPF, gold), dividends, returns
 - Recurring transactions and bill reminders
 - Offline entry with later sync
@@ -96,9 +97,8 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 
 | ID | Requirement | Priority |
 |---|---|---|
-| ACC-1 | Users can create accounts with a **name**, **type** and **opening balance** (which may be zero or negative). Types: `Bank`, `Cash`, `Credit card`, `Savings`. | Must |
+| ACC-1 | Users can create accounts with a **name**, **type** and **opening balance** (which may be zero or negative). Types: `Bank`, `Cash`. | Must |
 | ACC-2 | An account's current balance is calculated as: opening balance + income − expenses ± transfers. | Must |
-| ACC-3 | Credit card balances represent money owed and are shown as negative. | Must |
 | ACC-4 | Users can edit an account's name, type and opening balance. | Must |
 | ACC-5 | An account with no transactions can be deleted. An account with transactions can only be **archived**: it is hidden from entry forms but its history stays in reports and totals. | Must |
 | ACC-6 | The accounts list shows each account's current balance and the total across all active accounts. | Must |
@@ -174,7 +174,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 |---|---|---|
 | DASH-1 | The dashboard is the home screen after sign-in. | Must |
 | DASH-2 | A period selector offers: this month (default), last month, a chosen month, this financial year (April–March) and a custom range. | Must |
-| DASH-3 | Summary cards: **net worth** (sum of all account balances, credit cards counted as negative), **income**, **expenses** and **savings rate** for the selected period. | Must |
+| DASH-3 | Summary cards: **net worth** (sum of all account balances), **income**, **expenses** and **savings rate** for the selected period. | Must |
 | DASH-4 | Savings rate = (income − expenses) ÷ income × 100. It shows "—" when income is zero. Transfers are excluded from income and expenses. | Must |
 | DASH-5 | A chart shows spending by category for the selected period. | Must |
 | DASH-6 | A chart shows monthly income vs. expenses for the last 12 months. | Must |
@@ -399,7 +399,6 @@ The tables, constraints, indexes and initial migrations are defined in [SCHEMA.m
 2. Self-hosters can use Docker, edit a `.env` file and configure DNS for a domain.
 3. Bank statements can be exported as CSV from the bank's net-banking site. PDF and Excel statements are not supported in v1.
 4. Savings goals track contributions the user records and are not tied to account balances.
-5. Credit card payments are recorded as transfers from a bank account to the credit card account.
 
 ---
 
@@ -422,4 +421,4 @@ v1 is ready when:
 |---|---|
 | v1.1 | Recurring transactions and reminders; auto-categorisation rules for imports; ready-made import profiles for common Indian banks |
 | v1.2 | Investments: holdings, manual prices, gain/loss, allocation; investments included in net worth |
-| Later | Two-factor authentication (TOTP); multiple users; offline entry with sync; PDF/Excel statement import; attachments; tax summaries |
+| Later | Credit card and savings account types; two-factor authentication (TOTP); multiple users; offline entry with sync; PDF/Excel statement import; attachments; tax summaries |

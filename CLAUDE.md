@@ -70,8 +70,9 @@ The folders are `finsight-backend/` and `finsight-frontend/` (REQUIREMENTS §7.2
 - API errors use RFC 9457 Problem Details.
 
 **Domain model**
-- A transfer is a single `txn` row (`account_id` → `to_account_id`, no category), never two. Transfers don't count as income or spending. Credit card payments are transfers.
-- `amount` is always positive; `type` gives the direction. Credit card balances are negative (money owed).
+- A transfer is a single `txn` row (`account_id` → `to_account_id`, no category), never two. Transfers don't count as income or spending.
+- `amount` is always positive; `type` gives the direction. Account balances can be negative.
+- v1 account types are only `BANK` and `CASH`. The `CHECK` in `V1` also allows `CREDIT_CARD` and `SAVINGS`; the application must reject them.
 - Balances, goal progress and budget spending are calculated by queries, never stored.
 - `budget` is a history: a month's limit is the latest row with `effective_from` on or before that month. A NULL limit means the budget was removed from that month on. Never rewrite earlier rows to change a current limit.
 - Goal contributions don't affect account balances.
