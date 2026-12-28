@@ -1,24 +1,45 @@
 import type { RouteObject } from 'react-router'
+import { AuthGate } from '@/auth/AuthGate'
+import { LoginPage } from '@/auth/LoginPage'
+import { SetupPage } from '@/auth/SetupPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
 import { PlaceholderPage } from './PlaceholderPage'
+import { SettingsPage } from './SettingsPage'
 
 export const routes: RouteObject[] = [
   {
-    element: <AppLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { path: '/', element: <PlaceholderPage title="Dashboard" /> },
-      { path: '/transactions', element: <PlaceholderPage title="Transactions" /> },
-      { path: '/transactions/new', element: <PlaceholderPage title="Add transaction" /> },
-      { path: '/accounts', element: <PlaceholderPage title="Accounts" /> },
-      { path: '/categories', element: <PlaceholderPage title="Categories" /> },
-      { path: '/budgets', element: <PlaceholderPage title="Budgets" /> },
-      { path: '/goals', element: <PlaceholderPage title="Goals" /> },
-      { path: '/import', element: <PlaceholderPage title="Import" /> },
-      { path: '/settings', element: <PlaceholderPage title="Settings" /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        element: <AuthGate screen="setup" />,
+        children: [{ path: '/setup', element: <SetupPage /> }],
+      },
+      {
+        element: <AuthGate screen="login" />,
+        children: [{ path: '/login', element: <LoginPage /> }],
+      },
+      {
+        element: <AuthGate screen="app" />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', element: <PlaceholderPage title="Dashboard" /> },
+              { path: '/transactions', element: <PlaceholderPage title="Transactions" /> },
+              { path: '/transactions/new', element: <PlaceholderPage title="Add transaction" /> },
+              { path: '/accounts', element: <PlaceholderPage title="Accounts" /> },
+              { path: '/categories', element: <PlaceholderPage title="Categories" /> },
+              { path: '/budgets', element: <PlaceholderPage title="Budgets" /> },
+              { path: '/goals', element: <PlaceholderPage title="Goals" /> },
+              { path: '/import', element: <PlaceholderPage title="Import" /> },
+              { path: '/settings', element: <SettingsPage /> },
+              { path: '*', element: <NotFoundPage /> },
+            ],
+          },
+        ],
+      },
     ],
   },
 ]

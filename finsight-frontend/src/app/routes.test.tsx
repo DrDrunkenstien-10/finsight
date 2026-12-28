@@ -1,16 +1,21 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { mockApi, renderApp } from '@/test/app'
 import { routes } from './routes'
 
-function renderAt(path: string) {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
-}
+const signedIn = { setupRequired: false, username: 'asha' }
+const renderAt = (path: string) => renderApp(path, signedIn)
+
+beforeEach(() => void mockApi({ 'GET /auth/status': () => Response.json(signedIn) }))
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 test.each([
   ['/', 'Dashboard'],

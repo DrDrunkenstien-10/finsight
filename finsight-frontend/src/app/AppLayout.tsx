@@ -1,5 +1,6 @@
 import { PlusIcon } from 'lucide-react'
 import { Link, Outlet } from 'react-router'
+import { SignOutButton } from '@/auth/SignOutButton'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { OfflineMessage } from '@/pwa/OfflineMessage'
@@ -47,8 +48,9 @@ export function AppLayout() {
             <PlusIcon aria-hidden className="size-6 md:size-4" />
             <span className="hidden md:inline">Add transaction</span>
           </Link>
-          <div className="py-1.5 md:py-3">
+          <div className="flex py-1.5 md:py-3">
             <ThemeMenu />
+            <SignOutButton />
           </div>
         </header>
 
