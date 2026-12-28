@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Finsight is a self-hosted, single-user personal finance manager for India (INR only), to be deployed with Docker and used as a PWA.
 
-**Current state:** `finsight-backend/` has the foundation (web server, SQLite with the `V1` migration, global exception handler) and the authentication API (`auth` package), but no other features. `finsight-frontend/` has the app shell (navigation, theming, money/date helpers, API client, PWA support) and the setup, sign-in and change-password screens (`src/auth`); the other pages are placeholders. The Docker files, the `V2` migration and some dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
+**Current state:** `finsight-backend/` has the foundation (web server, SQLite with Flyway migrations, global exception handler), the authentication API (`auth` package) and the categories API (`category` package, with default categories from `V2`), but no other features. `finsight-frontend/` has the app shell (navigation, theming, money/date helpers, API client, PWA support), the setup, sign-in and change-password screens (`src/auth`) and the categories page (`src/categories`); the other pages are placeholders. The Docker files and some dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
 
 The design is specified in two documents under `docs/`. Read the relevant section before implementing a feature:
 

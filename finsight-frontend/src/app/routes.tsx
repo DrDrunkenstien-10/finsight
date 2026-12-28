@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { AuthGate } from '@/auth/AuthGate'
 import { LoginPage } from '@/auth/LoginPage'
 import { SetupPage } from '@/auth/SetupPage'
+import { CategoriesPage } from '@/categories/CategoriesPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
@@ -30,7 +31,7 @@ export const routes: RouteObject[] = [
               { path: '/transactions', element: <PlaceholderPage title="Transactions" /> },
               { path: '/transactions/new', element: <PlaceholderPage title="Add transaction" /> },
               { path: '/accounts', element: <PlaceholderPage title="Accounts" /> },
-              { path: '/categories', element: <PlaceholderPage title="Categories" /> },
+              { path: '/categories', element: <CategoriesPage /> },
               { path: '/budgets', element: <PlaceholderPage title="Budgets" /> },
               { path: '/goals', element: <PlaceholderPage title="Goals" /> },
               { path: '/import', element: <PlaceholderPage title="Import" /> },

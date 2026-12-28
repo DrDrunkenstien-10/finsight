@@ -8,7 +8,13 @@ import { routes } from './routes'
 const signedIn = { setupRequired: false, username: 'asha' }
 const renderAt = (path: string) => renderApp(path, signedIn)
 
-beforeEach(() => void mockApi({ 'GET /auth/status': () => Response.json(signedIn) }))
+beforeEach(
+  () =>
+    void mockApi({
+      'GET /auth/status': () => Response.json(signedIn),
+      'GET /categories': () => Response.json([]),
+    }),
+)
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 
