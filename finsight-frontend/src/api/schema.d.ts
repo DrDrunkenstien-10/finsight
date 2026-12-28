@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/gpay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importStatement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/gpay/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -274,6 +306,59 @@ export interface components {
             archived: boolean;
             /** Format: int64 */
             transactionCount: number;
+        };
+        GpayImportRequest: {
+            matches: components["schemas"]["Match"][];
+            transactions: components["schemas"]["ImportedTransaction"][];
+        };
+        ImportedTransaction: {
+            details: components["schemas"]["TransactionRequest"];
+            upiTransactionId: string;
+        };
+        Match: {
+            bankAccount: string;
+            /** Format: int64 */
+            accountId: number;
+        };
+        GpayImportResult: {
+            /** Format: int32 */
+            imported: number;
+        };
+        BankAccount: {
+            name: string;
+            /** Format: int64 */
+            accountId: number | null;
+        };
+        GpayPreview: {
+            bankAccounts: components["schemas"]["BankAccount"][];
+            rows: components["schemas"]["Row"][];
+            unreadable: components["schemas"]["UnreadableRow"][];
+            sent: components["schemas"]["Total"];
+            received: components["schemas"]["Total"];
+        };
+        Row: {
+            upiTransactionId: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            type: "INCOME" | "EXPENSE" | "TRANSFER";
+            description: string;
+            /** Format: int64 */
+            amount: number;
+            bankAccount: string;
+            toBankAccount: string | null;
+            alreadyImported: boolean;
+            possibleDuplicateAccountIds: number[];
+        };
+        Total: {
+            /** Format: int64 */
+            stated: number | null;
+            /** Format: int64 */
+            read: number;
+        };
+        UnreadableRow: {
+            text: string;
+            reason: string;
         };
         CreateCategoryRequest: {
             name: string;
@@ -545,6 +630,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TransactionResponse"];
+                };
+            };
+        };
+    };
+    importStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GpayImportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GpayImportResult"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GpayPreview"];
                 };
             };
         };

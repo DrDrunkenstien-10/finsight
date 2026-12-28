@@ -19,13 +19,16 @@ export function renderApp(path: string, status?: AuthStatus) {
   return { client, router }
 }
 
-/** Answers `fetch` by "METHOD /path". Handlers get the parsed body. */
+/** Answers `fetch` by "METHOD /path". Handlers get the parsed body, or the `FormData` of an upload. */
 export function mockApi(handlers: Record<string, (body: unknown) => Response>) {
   const fetchMock = vi.fn<typeof fetch>((input, init) => {
     const key = `${init?.method} ${(input as string).replace('/api/v1', '')}`
     const handler = handlers[key]
     if (!handler) return Promise.reject(new Error(`Unexpected request: ${key}`))
-    const body = init?.body ? (JSON.parse(init.body as string) as unknown) : undefined
+    const body =
+      typeof init?.body === 'string'
+        ? (JSON.parse(init.body) as unknown)
+        : (init?.body ?? undefined)
     return Promise.resolve(handler(body))
   })
   vi.stubGlobal('fetch', fetchMock)

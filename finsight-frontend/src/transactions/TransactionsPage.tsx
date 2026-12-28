@@ -5,11 +5,12 @@ import { Spinner } from '@/components/ui/spinner'
 import { formatDate } from '@/lib/date'
 import { formatPaise } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { amountStyles } from './amountStyles'
 import { filterNames } from './filterNames'
 import { LoadError } from './LoadError'
 import { returnState } from './returnToPrevious'
 import { TransactionFilters } from './TransactionFilters'
-import { type Transaction, type TransactionType, useTransactions } from './transactionQueries'
+import { type Transaction, useTransactions } from './transactionQueries'
 
 /** The filters and the page are in the URL, so that Back and reloading keep them. */
 export function TransactionsPage() {
@@ -104,13 +105,6 @@ export function TransactionsPage() {
       )}
     </>
   )
-}
-
-/** The sign repeats what the colour says (UX-2). */
-const amountStyles: Record<TransactionType, { sign: string; className: string }> = {
-  INCOME: { sign: '+', className: 'text-green-700 dark:text-green-400' },
-  EXPENSE: { sign: '−', className: 'text-red-700 dark:text-red-400' },
-  TRANSFER: { sign: '', className: '' },
 }
 
 function TransactionRow({ transaction }: { transaction: Transaction }) {

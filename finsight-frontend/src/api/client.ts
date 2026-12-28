@@ -35,8 +35,10 @@ async function readProblem(response: Response): Promise<ProblemDetails> {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  // The browser sets the content type of a file upload itself, because it includes the boundary.
+  const upload = body instanceof FormData
   const headers = new Headers({ Accept: 'application/json, application/problem+json' })
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
+  if (body !== undefined && !upload) headers.set('Content-Type', 'application/json')
   if (method !== 'GET') {
     const token = csrfToken()
     if (token) headers.set('X-XSRF-TOKEN', token)
@@ -45,7 +47,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const response = await fetch(BASE_PATH + path, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || upload ? body : JSON.stringify(body),
   })
 
   if (!response.ok) throw new ApiError(response.status, await readProblem(response))
