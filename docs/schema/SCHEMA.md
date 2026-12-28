@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Draft |
 | **Database** | SQLite 3.37 or later (bundled with `sqlite-jdbc`) |
-| **Migrations** | Flyway: `V1__initial_schema.sql`, `V2__seed_categories.sql` |
+| **Migrations** | Flyway: `V1__initial_schema.sql`, `V2__seed_categories.sql`, `V3__gpay_import.sql` |
 | **Related** | [REQUIREMENTS.md](../requirements/REQUIREMENTS.md) |
 
 ---
@@ -41,6 +41,8 @@
     ▼
  import_profile
 
+ account ──< gpay_account_match
+
  savings_goal ──< goal_contribution
 ```
 
@@ -48,6 +50,7 @@
 - A **category** has many transactions and many budget rows.
 - A **savings goal** has many contributions; contributions are deleted with their goal.
 - An **import profile** may name a default account.
+- An **account** may be matched to several bank accounts in Google Pay statements; the matches are deleted with the account.
 
 ---
 
@@ -101,7 +104,8 @@ One row per transaction. A transfer is **one row** with a source and a destinati
 | category_id | INTEGER | Required for income/expense; must be empty for transfers. |
 | description | TEXT | Optional, up to 500 characters |
 | note | TEXT | Optional, up to 2,000 characters |
-| imported | INTEGER | 0 or 1. Set when created by CSV import. |
+| imported | INTEGER | 0 or 1. Set when created by a statement import. |
+| upi_transaction_id | TEXT | Optional, 12 digits, unique. Set by Google Pay import and kept when the transaction is edited (GPAY-7). |
 | created_at, updated_at | TEXT | Required |
 
 Enforced in the database:
@@ -165,7 +169,17 @@ A saved CSV column mapping for a bank's statement format. Column positions start
 | footer_rows | INTEGER | Rows to skip at the bottom, default 0 |
 | created_at, updated_at | TEXT | Required |
 
-### 3.9 Not stored in the database
+### 3.9 `gpay_account_match`
+Remembers which account a bank account in Google Pay statements belongs to (GPAY-3).
+
+| Column | Type | Rules |
+|---|---|---|
+| id | INTEGER | Primary key |
+| bank_account | TEXT | Required, unique (case-insensitive), 1–200 characters, as written in the statement, for example "State Bank of India 1234" |
+| account_id | INTEGER | Required. Deleted with the account. |
+| created_at, updated_at | TEXT | Required |
+
+### 3.10 Not stored in the database
 | Item | Where it lives |
 |---|---|
 | Sessions | In memory (Spring Security). Lost on restart, which only means signing in again. |
@@ -223,6 +237,15 @@ WHERE account_id = :accountId
   AND type       = :type
   AND description IS :description COLLATE NOCASE   -- IS also matches two empty descriptions
 LIMIT 1;
+```
+
+**Possible duplicates during Google Pay import (GPAY-8)**
+```sql
+-- For all dates of the statement at once; the amount, type and account are compared in the application.
+SELECT account_id, txn_date, amount, type
+FROM txn
+WHERE upi_transaction_id IS NULL
+  AND txn_date BETWEEN :from AND :to;
 ```
 
 ---
@@ -400,7 +423,32 @@ INSERT INTO category (name, kind) VALUES
 
 ---
 
-## 7. Application configuration this schema relies on
+## 7. Migration `V3__gpay_import.sql`
+
+```sql
+-- Google Pay statement import (GPAY-3, GPAY-7).
+
+ALTER TABLE txn ADD COLUMN upi_transaction_id TEXT
+    CHECK (upi_transaction_id IS NULL
+        OR (length(upi_transaction_id) = 12 AND upi_transaction_id NOT GLOB '*[^0-9]*'));
+
+CREATE UNIQUE INDEX ux_txn_upi_transaction_id ON txn (upi_transaction_id) WHERE upi_transaction_id IS NOT NULL;
+
+CREATE TABLE gpay_account_match (
+    id           INTEGER PRIMARY KEY,
+    bank_account TEXT    NOT NULL COLLATE NOCASE UNIQUE
+                         CHECK (length(trim(bank_account)) BETWEEN 1 AND 200),
+    account_id   INTEGER NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+    created_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+) STRICT;
+
+CREATE INDEX ix_gpay_account_match_account ON gpay_account_match (account_id);
+```
+
+---
+
+## 8. Application configuration this schema relies on
 
 | Setting | Why |
 |---|---|
@@ -414,7 +462,7 @@ INSERT INTO category (name, kind) VALUES
 
 ---
 
-## 8. Decisions and trade-offs
+## 9. Decisions and trade-offs
 
 1. **Transfers are one row, not two.** Simpler, atomic, and the balance query handles both sides. The cost is slightly more complex balance and list queries.
 2. **Amounts are always positive; `type` gives the direction.** This avoids sign mistakes in forms and imports.

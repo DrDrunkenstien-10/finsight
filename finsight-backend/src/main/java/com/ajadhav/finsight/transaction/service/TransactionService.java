@@ -6,15 +6,23 @@ import com.ajadhav.finsight.category.enums.CategoryKind;
 import com.ajadhav.finsight.category.model.Category;
 import com.ajadhav.finsight.category.repository.CategoryRepository;
 import com.ajadhav.finsight.common.exception.InvalidFieldException;
+import com.ajadhav.finsight.transaction.dto.ImportedTransaction;
 import com.ajadhav.finsight.transaction.dto.TransactionFilter;
+import com.ajadhav.finsight.transaction.dto.TransactionKey;
 import com.ajadhav.finsight.transaction.dto.TransactionPage;
 import com.ajadhav.finsight.transaction.dto.TransactionRequest;
 import com.ajadhav.finsight.transaction.dto.TransactionResponse;
 import com.ajadhav.finsight.transaction.enums.TransactionType;
+import com.ajadhav.finsight.transaction.exception.AlreadyImportedException;
 import com.ajadhav.finsight.transaction.exception.TransactionNotFoundException;
 import com.ajadhav.finsight.transaction.model.Transaction;
 import com.ajadhav.finsight.transaction.repository.TransactionRepository;
 import com.ajadhav.finsight.transaction.repository.TransactionSpecifications;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -68,6 +76,31 @@ public class TransactionService {
 		return new TransactionResponse(transactions.save(transaction));
 	}
 
+	/**
+	 * Adds the payments of a statement, or none of them if one can't be saved (GPAY-10). They follow the same rules as
+	 * transactions entered by hand.
+	 */
+	@Transactional
+	public void importAll(List<ImportedTransaction> payments) {
+		Set<String> ids = payments.stream().map(ImportedTransaction::upiTransactionId).collect(Collectors.toSet());
+		if (ids.size() < payments.size() || !transactions.findStoredUpiTransactionIds(ids).isEmpty()) {
+			throw new AlreadyImportedException();
+		}
+		transactions.saveAll(payments.stream().map(this::toTransaction).toList());
+	}
+
+	/** Those of the given UPI transaction IDs that are already stored (GPAY-7). */
+	@Transactional(readOnly = true)
+	public Set<String> findStoredUpiTransactionIds(Collection<String> ids) {
+		return transactions.findStoredUpiTransactionIds(ids);
+	}
+
+	/** The transactions between two dates, inclusive, that a statement's payments may duplicate (GPAY-8). */
+	@Transactional(readOnly = true)
+	public List<TransactionKey> findKeysWithoutUpiTransactionId(LocalDate from, LocalDate to) {
+		return transactions.findKeysWithoutUpiTransactionId(from, to);
+	}
+
 	/** Replaces a transaction's details, including its type. It may keep an account that is archived by now. */
 	@Transactional
 	public TransactionResponse update(long id, TransactionRequest request) {
@@ -80,6 +113,14 @@ public class TransactionService {
 	@Transactional
 	public void delete(long id) {
 		transactions.delete(find(id));
+	}
+
+	private Transaction toTransaction(ImportedTransaction payment) {
+		Transaction transaction = new Transaction();
+		apply(payment.details(), transaction);
+		transaction.setImported(true);
+		transaction.setUpiTransactionId(payment.upiTransactionId());
+		return transaction;
 	}
 
 	private Transaction find(long id) {

@@ -50,6 +50,8 @@ public class Transaction {
 
 	private boolean imported;
 
+	private String upiTransactionId;
+
 	@CreationTimestamp
 	private Instant createdAt;
 
@@ -128,9 +130,22 @@ public class Transaction {
 		this.note = note;
 	}
 
-	/** Whether it came from a CSV file (TXN-10). */
+	/** Whether it came from a statement (TXN-10). */
 	public boolean isImported() {
 		return imported;
+	}
+
+	public void setImported(boolean imported) {
+		this.imported = imported;
+	}
+
+	/** Identifies a payment across statements (GPAY-7). Null unless it was imported from Google Pay. */
+	public String getUpiTransactionId() {
+		return upiTransactionId;
+	}
+
+	public void setUpiTransactionId(String upiTransactionId) {
+		this.upiTransactionId = upiTransactionId;
 	}
 
 }

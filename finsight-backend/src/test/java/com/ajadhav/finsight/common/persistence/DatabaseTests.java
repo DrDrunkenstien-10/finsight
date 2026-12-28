@@ -20,7 +20,7 @@ class DatabaseTests extends IntegrationTest {
 	void migrationCreatesAllTablesAsStrict() {
 		assertThat(jdbc.queryForList("SELECT name FROM pragma_table_list WHERE strict = 1", String.class))
 				.containsExactlyInAnyOrder("app_user", "account", "category", "txn", "budget", "savings_goal",
-						"goal_contribution", "import_profile");
+						"goal_contribution", "import_profile", "gpay_account_match");
 	}
 
 	@Test

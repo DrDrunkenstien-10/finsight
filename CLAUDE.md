@@ -6,12 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Finsight is a self-hosted, single-user personal finance manager for India (INR only), to be deployed with Docker and used as a PWA.
 
-**Current state:** `finsight-backend/` has the foundation (web server, SQLite with Flyway migrations, global exception handler), the authentication API (`auth` package), the categories API (`category` package, with default categories from `V2`), the accounts API (`account` package) and the transactions API (`transaction` package), but no other features. `finsight-frontend/` has the app shell (navigation, theming, money/date helpers, API client, PWA support), the setup, sign-in and change-password screens (`src/auth`), the categories page (`src/categories`), the accounts page (`src/accounts`) and the transactions pages (`src/transactions`); the other pages are placeholders. The Docker files and some dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
+**Current state:** `finsight-backend/` has the foundation (web server, SQLite with Flyway migrations, global exception handler), the authentication API (`auth` package), the categories API (`category` package, with default categories from `V2`), the accounts API (`account` package), the transactions API (`transaction` package) and the Google Pay statement import API (`gpay` package), but no other features. `finsight-frontend/` has the app shell (navigation, theming, money/date helpers, API client, PWA support), the setup, sign-in and change-password screens (`src/auth`), the categories page (`src/categories`), the accounts page (`src/accounts`) and the transactions pages (`src/transactions`); the other pages are placeholders. The Docker files and some dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
 
 The design is specified in two documents under `docs/`. Read the relevant section before implementing a feature:
 
 - `docs/requirements/REQUIREMENTS.md`: requirements with IDs (`TXN-3`, `IMP-7`, ...), v1 scope and exclusions (§3), tech stack (§6), architecture (§7), API conventions (§8)
-- `docs/schema/SCHEMA.md`: full SQL for the `V1` and `V2` Flyway migrations (§5–6), key queries (§4), required SQLite/JPA configuration (§7), design rationale (§8)
+- `docs/schema/SCHEMA.md`: full SQL for the `V1` to `V3` Flyway migrations (§5–7), key queries (§4), required SQLite/JPA configuration (§8), design rationale (§9)
 
 Before writing or changing backend code, also read `docs/coding-guidelines/BACKEND_CODING_GUIDELINES.md`. In short: a modular monolith with packages by feature (`transaction`, `dashboard`, ...), each with only the subpackages it needs (`controller`, `service`, `dto`, ...); thin controllers; one global exception handler; Javadoc on public classes and methods; unit and integration tests.
 
