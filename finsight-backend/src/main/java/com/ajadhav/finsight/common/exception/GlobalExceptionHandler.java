@@ -33,7 +33,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		List<FieldError> errors = ex.getBindingResult()
 				.getFieldErrors()
 				.stream()
-				.map(error -> new FieldError(error.getField(), error.getDefaultMessage()))
+				// The default message for a value of the wrong type names Java classes.
+				.map(error -> new FieldError(error.getField(),
+						error.isBindingFailure() ? "is not valid" : error.getDefaultMessage()))
 				.toList();
 		ProblemDetail problem = ex.getBody();
 		problem.setDetail("Validation failed");

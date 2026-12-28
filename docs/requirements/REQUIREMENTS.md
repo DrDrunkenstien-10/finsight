@@ -110,7 +110,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 |---|---|---|
 | TXN-1 | Users can add a transaction of type **Income**, **Expense** or **Transfer**. | Must |
 | TXN-2 | Income and expense transactions have: date, amount (greater than zero), account, category, and optional description and note. | Must |
-| TXN-3 | Transfer transactions have: date, amount, source account, destination account (different from the source), and an optional note. Transfers have no category and are **not** counted as income or spending. | Must |
+| TXN-3 | Transfer transactions have: date, amount, source account, destination account (different from the source), and optional description and note. Transfers have no category and are **not** counted as income or spending. | Must |
 | TXN-4 | Users can edit and delete any transaction. Deleting asks for confirmation. | Must |
 | TXN-5 | The transaction list is sorted by date (newest first) and paginated. | Must |
 | TXN-6 | The list can be filtered by date range, account, category and type, and searched by description or note. | Must |

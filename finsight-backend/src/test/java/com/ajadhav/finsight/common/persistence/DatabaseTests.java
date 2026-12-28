@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ajadhav.finsight.IntegrationTest;
 import java.time.Instant;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -51,6 +52,15 @@ class DatabaseTests extends IntegrationTest {
 				.isEqualTo("2026-12-26T10:15:30.000Z");
 		assertThat(converter.convertToDatabaseColumn(Instant.parse("2026-12-26T10:15:30.123456Z")))
 				.isEqualTo("2026-12-26T10:15:30.123Z");
+		assertThat(converter.convertToDatabaseColumn(null)).isNull();
+		assertThat(converter.convertToEntityAttribute(null)).isNull();
+	}
+
+	@Test
+	void datesAreStoredAsIsoText() {
+		LocalDateConverter converter = new LocalDateConverter();
+		assertThat(converter.convertToDatabaseColumn(LocalDate.of(2026, 4, 1))).isEqualTo("2026-04-01");
+		assertThat(converter.convertToEntityAttribute("2026-04-01")).isEqualTo(LocalDate.of(2026, 4, 1));
 		assertThat(converter.convertToDatabaseColumn(null)).isNull();
 		assertThat(converter.convertToEntityAttribute(null)).isNull();
 	}

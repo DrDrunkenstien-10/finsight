@@ -51,6 +51,19 @@ class GlobalExceptionHandlerTests {
 				.andExpect(content().string(not(containsString("secret"))));
 	}
 
+	@Test
+	void aQueryParameterOfTheWrongTypeHidesTheClassNames() throws Exception {
+		mvc.perform(get("/search").param("count", "abc"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.errors.length()").value(1))
+				.andExpect(jsonPath("$.errors[0].field").value("count"))
+				.andExpect(jsonPath("$.errors[0].message").value("is not valid"));
+	}
+
+	record Search(Integer count) {
+	}
+
 	record Body(@NotBlank String name) {
 	}
 
@@ -59,6 +72,10 @@ class GlobalExceptionHandlerTests {
 
 		@PostMapping("/validate")
 		void validate(@Valid @RequestBody Body body) {
+		}
+
+		@GetMapping("/search")
+		void search(@Valid Search search) {
 		}
 
 		@GetMapping("/crash")
