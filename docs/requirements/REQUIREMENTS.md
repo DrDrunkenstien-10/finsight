@@ -116,7 +116,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | TXN-6 | The list can be filtered by date range, account, category and type, and searched by description or note. | Must |
 | TXN-7 | Each transaction in the list shows date, description, category, account, and amount (income in green, expenses in red, transfers neutral). | Must |
 | TXN-8 | A quick **Add transaction** action is available from every screen, as a floating button on small screens. | Must |
-| TXN-9 | The add form remembers the last account used and defaults the date to today. | Should |
+| TXN-9 | The add form remembers the last account used and defaults the date to today. Only the account's ID is kept on the device. | Should |
 | TXN-10 | Transactions imported from CSV are marked as imported. | Should |
 
 ### 4.4 Categories (CAT)

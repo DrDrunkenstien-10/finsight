@@ -15,11 +15,8 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { showServerErrors } from '@/lib/formErrors'
-import { paiseToText, parsePaise } from '@/lib/money'
+import { MAX_PAISE, paiseToText, parsePaise } from '@/lib/money'
 import type { Account, AccountDetails } from './accountQueries'
-
-/** ₹1 lakh crore, the backend's limit. */
-const MAX_PAISE = 100_000_000_000_000
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name').max(100, 'Use at most 100 characters'),

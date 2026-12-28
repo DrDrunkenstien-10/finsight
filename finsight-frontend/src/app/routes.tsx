@@ -4,6 +4,9 @@ import { AuthGate } from '@/auth/AuthGate'
 import { LoginPage } from '@/auth/LoginPage'
 import { SetupPage } from '@/auth/SetupPage'
 import { CategoriesPage } from '@/categories/CategoriesPage'
+import { AddTransactionPage } from '@/transactions/AddTransactionPage'
+import { EditTransactionPage } from '@/transactions/EditTransactionPage'
+import { TransactionsPage } from '@/transactions/TransactionsPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
@@ -29,8 +32,9 @@ export const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { path: '/', element: <PlaceholderPage title="Dashboard" /> },
-              { path: '/transactions', element: <PlaceholderPage title="Transactions" /> },
-              { path: '/transactions/new', element: <PlaceholderPage title="Add transaction" /> },
+              { path: '/transactions', element: <TransactionsPage /> },
+              { path: '/transactions/new', element: <AddTransactionPage /> },
+              { path: '/transactions/:id', element: <EditTransactionPage /> },
               { path: '/accounts', element: <AccountsPage /> },
               { path: '/categories', element: <CategoriesPage /> },
               { path: '/budgets', element: <PlaceholderPage title="Budgets" /> },

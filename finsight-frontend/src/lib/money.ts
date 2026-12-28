@@ -1,3 +1,6 @@
+/** ₹1 lakh crore, the backend's limit for an amount or opening balance. */
+export const MAX_PAISE = 100_000_000_000_000
+
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 
 /** Formats integer paise as rupees: `125050` becomes `₹1,250.50`. */

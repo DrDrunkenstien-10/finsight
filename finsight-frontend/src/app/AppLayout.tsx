@@ -1,8 +1,9 @@
 import { PlusIcon } from 'lucide-react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useMatch } from 'react-router'
 import { SignOutButton } from '@/auth/SignOutButton'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { returnState } from '@/transactions/returnToPrevious'
 import { OfflineMessage } from '@/pwa/OfflineMessage'
 import { useOnline } from '@/pwa/useOnline'
 import { BottomNav } from './BottomNav'
@@ -12,6 +13,8 @@ import { ThemeMenu } from './ThemeMenu'
 
 export function AppLayout() {
   const online = useOnline()
+  // The add and edit forms, whose fields a floating button would cover.
+  const onTransactionForm = useMatch('/transactions/:id') !== null
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[14rem_1fr]">
@@ -39,10 +42,12 @@ export function AppLayout() {
           {/* One link: a floating button on phones, a header button on larger screens. */}
           <Link
             to="/transactions/new"
+            state={returnState}
             aria-label="Add transaction"
             className={cn(
               buttonVariants(),
               'fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 size-14 rounded-full shadow-lg md:static md:h-9 md:w-auto md:rounded-lg md:px-3 md:shadow-none',
+              onTransactionForm && 'max-md:hidden',
             )}
           >
             <PlusIcon aria-hidden className="size-6 md:size-4" />

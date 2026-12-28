@@ -14,6 +14,7 @@ beforeEach(
       'GET /auth/status': () => Response.json(signedIn),
       'GET /accounts': () => Response.json([]),
       'GET /categories': () => Response.json([]),
+      'GET /transactions': () => Response.json({ items: [], page: 0, size: 50, totalItems: 0 }),
     }),
 )
 
