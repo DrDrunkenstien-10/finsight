@@ -16,19 +16,20 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 	boolean existsByNameAndIdNot(String name, Long id);
 
 	/**
-	 * Sums up the transactions of each account, including transfers into it.
+	 * Sums up the transactions of each account, including transfers into it. Not a native query: there, the driver takes
+	 * the type of a column from its first row, so that a small sum there would cut off larger ones.
 	 * @param id the only account to include, or null for all
 	 */
-	@Query(nativeQuery = true, value = """
+	@Query("""
 			SELECT a.id AS accountId,
-			       count(t.id) AS total,
+			       COUNT(t.id) AS total,
 			       COALESCE(SUM(CASE
-			         WHEN t.type = 'INCOME' THEN t.amount
-			         WHEN t.type = 'TRANSFER' AND t.to_account_id = a.id THEN t.amount
+			         WHEN t.type = INCOME THEN t.amount
+			         WHEN t.type = TRANSFER AND t.toAccount.id = a.id THEN t.amount
 			         ELSE -t.amount
-			       END), 0) AS movement
-			FROM account a
-			LEFT JOIN txn t ON t.account_id = a.id OR t.to_account_id = a.id
+			       END), 0L) AS movement
+			FROM Account a
+			LEFT JOIN Transaction t ON t.account.id = a.id OR t.toAccount.id = a.id
 			WHERE :id IS NULL OR a.id = :id
 			GROUP BY a.id""")
 	List<Activity> sumTransactions(Long id);

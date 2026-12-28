@@ -60,6 +60,15 @@ class AccountControllerTests extends IntegrationTest {
 			.andExpect(jsonPath("$[*].transactionCount").value(contains(4, 3, 0)));
 	}
 
+	/** The first account is small on purpose: in a native query, the driver would take the column's type from it. */
+	@Test
+	void balancesAreNotLimitedToAnInt() throws Exception {
+		insertTransaction("INCOME", 1, insertAccount("Cash", 0), null);
+		insertTransaction("INCOME", MAX_BALANCE, insertAccount("SBI", 0), null);
+		request(get("/api/v1/accounts")).andExpect(jsonPath("$[0].balance").value(1))
+			.andExpect(jsonPath("$[1].balance").value(MAX_BALANCE));
+	}
+
 	@Test
 	void listIsSortedByNameWithArchivedAccountsLast() throws Exception {
 		archive(insertAccount("Axis", 0));
