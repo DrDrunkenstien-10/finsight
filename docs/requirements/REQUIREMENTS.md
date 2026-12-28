@@ -48,16 +48,14 @@ Each install serves **one user** with one login. Users do not share data between
 2. Accounts
 3. Transactions (income, expense, transfer)
 4. Categories
-5. CSV statement import
-6. Monthly budgets
-7. Savings goals
-8. Dashboard
-9. Backup, restore and export
-10. India localisation (INR, number grouping, dates)
-11. Installable PWA with a responsive UI
-12. Docker-based deployment with automatic HTTPS
+5. Dashboard
+6. Backup, restore and export
+7. India localisation (INR, number grouping, dates)
+8. Installable PWA with a responsive UI
+9. Docker-based deployment with automatic HTTPS
 
 ### 3.2 Out of scope (planned for later releases)
+- CSV statement import, monthly budgets and savings goals (planned for v1.1, see [§11.1](#111-v11-requirements))
 - `Credit card` and `Savings` account types (a savings account at a bank is recorded as `Bank`)
 - Investments (stocks, mutual funds/SIPs, FDs, PPF, gold), dividends, returns
 - Recurring transactions and bill reminders
@@ -117,7 +115,6 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | TXN-7 | Each transaction in the list shows date, description, category, account, and amount (income in green, expenses in red, transfers neutral). | Must |
 | TXN-8 | A quick **Add transaction** action is available from every screen, as a floating button on small screens. | Must |
 | TXN-9 | The add form remembers the last account used and defaults the date to today. Only the account's ID is kept on the device. | Should |
-| TXN-10 | Transactions imported from CSV are marked as imported. | Should |
 
 ### 4.4 Categories (CAT)
 
@@ -127,48 +124,10 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | CAT-2 | On first run the app creates a default set suited to India. **Income:** Salary, Business, Interest, Refunds, Gifts, Other income. **Expense:** Rent, Groceries, Dining out, Fuel, Transport, Utilities (electricity, water, gas), Mobile & internet, DTH, EMI, Insurance, Medical, Education, Shopping, Entertainment, Travel, Personal care, Household help, Donations, Fees & charges, Other. | Must |
 | CAT-3 | Users can add, rename and delete categories. | Must |
 | CAT-4 | A category in use cannot be deleted until its transactions are moved to another category of the same kind; the delete dialog offers this. | Must |
-| CAT-5 | An **Uncategorised** category of each kind always exists and cannot be deleted. It is used as the default for imports. | Must |
+| CAT-5 | An **Uncategorised** category of each kind always exists and cannot be deleted. | Must |
 | CAT-6 | Category names are unique within each kind. | Must |
 
-### 4.5 CSV import (IMP)
-
-| ID | Requirement | Priority |
-|---|---|---|
-| IMP-1 | Users can upload a CSV statement (up to 5 MB) and choose the account it belongs to. | Must |
-| IMP-2 | After upload, the app shows a preview of the first rows and lets the user map columns to: **date**, **description**, and either a single signed **amount** column or separate **debit** and **credit** columns. | Must |
-| IMP-3 | The user picks the date format used in the file (for example `DD/MM/YYYY`, `DD-MM-YYYY`, `DD MMM YYYY`, `YYYY-MM-DD`). | Must |
-| IMP-4 | The user can skip header rows and footer rows. Amounts containing commas, ₹ symbols or `Dr`/`Cr` suffixes are parsed correctly. | Must |
-| IMP-5 | A column mapping can be saved as a named **import profile** (for example "SBI savings") and reused for later imports. | Must |
-| IMP-6 | Before importing, the app shows a review table: each row's parsed date, description, amount and type, and any rows that failed to parse with the reason. | Must |
-| IMP-7 | Rows that match an existing transaction in the same account with the same date, amount and description are flagged as **possible duplicates** and skipped by default. The user can include them. | Must |
-| IMP-8 | Imported rows get the **Uncategorised** category. In the review table the user can set a category per row. | Must |
-| IMP-9 | Credits become income and debits become expenses. Converting an imported row to a transfer is done afterwards by editing the transaction. | Must |
-| IMP-10 | After import, a summary shows how many rows were imported, skipped as duplicates, and failed. | Must |
-| IMP-11 | An import is all-or-nothing: if saving fails, no rows from that file are saved. | Must |
-
-### 4.6 Budgets (BUD)
-
-| ID | Requirement | Priority |
-|---|---|---|
-| BUD-1 | Users can set a monthly spending limit for any expense category. | Must |
-| BUD-2 | A limit applies to every month from the month it is set until it is changed or removed. Changing a limit does not alter past months. | Must |
-| BUD-3 | The budgets screen shows, for the selected month, each budgeted category's limit, amount spent, amount remaining and a progress bar. | Must |
-| BUD-4 | Progress bars are coloured: normal below 80%, warning from 80% to 100%, over budget above 100%. | Must |
-| BUD-5 | The screen shows totals: total budgeted, total spent, total remaining. | Must |
-| BUD-6 | Unspent amounts do not carry over to the next month. | Must |
-
-### 4.7 Savings goals (GOAL)
-
-| ID | Requirement | Priority |
-|---|---|---|
-| GOAL-1 | Users can create a goal with a name, target amount and optional target date. | Must |
-| GOAL-2 | Users record **contributions** to a goal (amount and date; negative for withdrawals). Progress is the sum of contributions. | Must |
-| GOAL-3 | Each goal shows saved amount, target, percentage complete and a progress bar. If it has a target date, it also shows the monthly amount needed to reach the target in time. | Must |
-| GOAL-4 | A goal reaching its target is marked **Completed**. Users can archive goals. | Must |
-| GOAL-5 | Users can edit and delete goals and contributions. | Must |
-| GOAL-6 | Goals are independent of accounts in v1: contributions are records of intent, not money movements, and do not change account balances. | Must |
-
-### 4.8 Dashboard (DASH)
+### 4.5 Dashboard (DASH)
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -178,21 +137,19 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | DASH-4 | Savings rate = (income − expenses) ÷ income × 100. It shows "—" when income is zero. Transfers are excluded from income and expenses. | Must |
 | DASH-5 | A chart shows spending by category for the selected period. | Must |
 | DASH-6 | A chart shows monthly income vs. expenses for the last 12 months. | Must |
-| DASH-7 | A budget overview shows the current month's budgets that are at warning level or over budget. | Should |
 | DASH-8 | A list shows the 5–10 most recent transactions. | Should |
-| DASH-9 | A savings goals summary shows active goals and their progress. | Should |
 
-### 4.9 Backup, restore and export (DATA)
+### 4.6 Backup, restore and export (DATA)
 
 | ID | Requirement | Priority |
 |---|---|---|
-| DATA-1 | Users can download a full **JSON backup** of all their data (accounts, transactions, categories, budgets, goals, contributions, import profiles). The backup includes a format version. | Must |
+| DATA-1 | Users can download a full **JSON backup** of all their data (accounts, transactions, categories). The backup includes a format version. | Must |
 | DATA-2 | Users can **restore** from a JSON backup. Restoring replaces all existing data, requires explicit confirmation, and is all-or-nothing. | Must |
 | DATA-3 | Users can export transactions to **CSV**, using the current list filters. | Must |
 | DATA-4 | The README documents how to back up the SQLite database file directly and how to schedule off-server backups. | Must |
 | DATA-5 | Backups made by an older v1.x version can be restored into a newer version. | Must |
 
-### 4.10 Localisation (L10N)
+### 4.7 Localisation (L10N)
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -202,7 +159,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | L10N-4 | The app's time zone is `Asia/Kolkata`; it is configurable through an environment variable. | Must |
 | L10N-5 | The UI language is English. | Must |
 
-### 4.11 PWA and responsive UI (PWA)
+### 4.8 PWA and responsive UI (PWA)
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -234,14 +191,13 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | PERF-1 | The app stays responsive with at least 50,000 transactions. |
 | PERF-2 | API responses for lists and dashboard data take under 500 ms on a 1 vCPU / 1 GB RAM VPS with 50,000 transactions. |
 | PERF-3 | The installed PWA's first screen appears in under 2 seconds on a typical 4G connection. |
-| PERF-4 | A 5 MB CSV file imports in under 10 seconds. |
 | PERF-5 | The whole stack runs within 1 GB of RAM. |
 
 ### 5.3 Reliability and data integrity
 | ID | Requirement |
 |---|---|
 | REL-1 | Amounts are stored as whole paise (integers), never floating-point numbers. |
-| REL-2 | Operations that change several records (transfers, imports, restores, category reassignment) are atomic. |
+| REL-2 | Operations that change several records (transfers, restores, category reassignment) are atomic. |
 | REL-3 | Database schema changes are applied automatically on startup through versioned migrations. Upgrading never loses data. |
 | REL-4 | Data is stored in a Docker volume and survives container restarts, image updates and re-creation. |
 | REL-5 | The app is restarted automatically by Docker if it crashes (`restart: unless-stopped`). |
@@ -260,7 +216,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | ID | Requirement |
 |---|---|
 | MNT-1 | The backend publishes an OpenAPI specification. Frontend TypeScript API types are generated from it. |
-| MNT-2 | Backend business logic (balances, budgets, savings rate, CSV parsing, duplicate detection) has unit tests. API endpoints have integration tests. |
+| MNT-2 | Backend business logic (balances, savings rate) has unit tests. API endpoints have integration tests. |
 | MNT-3 | Code is in one repository with separate `finsight-backend/` and `finsight-frontend/` folders. |
 | MNT-4 | The project builds and runs with a single `docker compose up` command. |
 
@@ -278,7 +234,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | Database | SQLite via `sqlite-jdbc` |
 | Data access | Spring Data JPA, Hibernate with the community SQLite dialect |
 | Migrations | Flyway |
-| CSV parsing | Apache Commons CSV |
+| CSV export | Apache Commons CSV |
 | Validation | Jakarta Bean Validation (`spring-boot-starter-validation`) |
 | API documentation | springdoc-openapi |
 | Testing | JUnit 5, Spring Boot Test, MockMvc |
@@ -389,7 +345,7 @@ A multi-stage `Dockerfile`:
 | IDs | Numeric, generated by the database |
 
 ### 8.1 Database schema
-The tables, constraints, indexes and initial migrations are defined in [SCHEMA.md](../schema/SCHEMA.md).
+The tables, constraints, indexes and initial migrations are defined in [SCHEMA.md](../schema/SCHEMA.md). The initial migration already creates the tables for budgets, savings goals and import profiles; they stay unused until v1.1.
 
 ---
 
@@ -397,8 +353,6 @@ The tables, constraints, indexes and initial migrations are defined in [SCHEMA.m
 
 1. **One user per install.** Each install has exactly one login. Multiple users with separate data are out of scope for v1.
 2. Self-hosters can use Docker, edit a `.env` file and configure DNS for a domain.
-3. Bank statements can be exported as CSV from the bank's net-banking site. PDF and Excel statements are not supported in v1.
-4. Savings goals track contributions the user records and are not tied to account balances.
 
 ---
 
@@ -408,10 +362,9 @@ v1 is ready when:
 1. All **Must** requirements in section 4 are implemented and pass their tests.
 2. A fresh install on a 1 vCPU / 1 GB VPS works by following only the README: setup, HTTPS, sign-in.
 3. The app can be installed as a PWA on an Android phone, an iPhone and a desktop browser.
-4. A real SBI and a real Bank of Baroda CSV statement import correctly using saved profiles.
-5. A backup taken on one install restores correctly on a fresh install.
-6. Upgrading from one build to a newer one keeps all data.
-7. The non-functional requirements in section 5 are met, including the performance targets with 50,000 transactions.
+4. A backup taken on one install restores correctly on a fresh install.
+5. Upgrading from one build to a newer one keeps all data.
+6. The non-functional requirements in section 5 are met, including the performance targets with 50,000 transactions.
 
 ---
 
@@ -419,6 +372,68 @@ v1 is ready when:
 
 | Release | Candidate features |
 |---|---|
-| v1.1 | Recurring transactions and reminders; auto-categorisation rules for imports; ready-made import profiles for common Indian banks |
+| v1.1 | CSV statement import, monthly budgets and savings goals (specified in §11.1); recurring transactions and reminders; auto-categorisation rules for imports; ready-made import profiles for common Indian banks |
 | v1.2 | Investments: holdings, manual prices, gain/loss, allocation; investments included in net worth |
 | Later | Credit card and savings account types; two-factor authentication (TOTP); multiple users; offline entry with sync; PDF/Excel statement import; attachments; tax summaries |
+
+### 11.1 v1.1 requirements
+
+These features were moved out of v1. Their requirement IDs are unchanged. Here, **Must** and **Should** refer to the v1.1 release.
+
+#### CSV import (IMP)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| IMP-1 | Users can upload a CSV statement (up to 5 MB) and choose the account it belongs to. | Must |
+| IMP-2 | After upload, the app shows a preview of the first rows and lets the user map columns to: **date**, **description**, and either a single signed **amount** column or separate **debit** and **credit** columns. | Must |
+| IMP-3 | The user picks the date format used in the file (for example `DD/MM/YYYY`, `DD-MM-YYYY`, `DD MMM YYYY`, `YYYY-MM-DD`). | Must |
+| IMP-4 | The user can skip header rows and footer rows. Amounts containing commas, ₹ symbols or `Dr`/`Cr` suffixes are parsed correctly. | Must |
+| IMP-5 | A column mapping can be saved as a named **import profile** (for example "SBI savings") and reused for later imports. | Must |
+| IMP-6 | Before importing, the app shows a review table: each row's parsed date, description, amount and type, and any rows that failed to parse with the reason. | Must |
+| IMP-7 | Rows that match an existing transaction in the same account with the same date, amount and description are flagged as **possible duplicates** and skipped by default. The user can include them. | Must |
+| IMP-8 | Imported rows get the **Uncategorised** category. In the review table the user can set a category per row. | Must |
+| IMP-9 | Credits become income and debits become expenses. Converting an imported row to a transfer is done afterwards by editing the transaction. | Must |
+| IMP-10 | After import, a summary shows how many rows were imported, skipped as duplicates, and failed. | Must |
+| IMP-11 | An import is all-or-nothing: if saving fails, no rows from that file are saved. | Must |
+
+#### Budgets (BUD)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| BUD-1 | Users can set a monthly spending limit for any expense category. | Must |
+| BUD-2 | A limit applies to every month from the month it is set until it is changed or removed. Changing a limit does not alter past months. | Must |
+| BUD-3 | The budgets screen shows, for the selected month, each budgeted category's limit, amount spent, amount remaining and a progress bar. | Must |
+| BUD-4 | Progress bars are coloured: normal below 80%, warning from 80% to 100%, over budget above 100%. | Must |
+| BUD-5 | The screen shows totals: total budgeted, total spent, total remaining. | Must |
+| BUD-6 | Unspent amounts do not carry over to the next month. | Must |
+
+#### Savings goals (GOAL)
+
+| ID | Requirement | Priority |
+|---|---|---|
+| GOAL-1 | Users can create a goal with a name, target amount and optional target date. | Must |
+| GOAL-2 | Users record **contributions** to a goal (amount and date; negative for withdrawals). Progress is the sum of contributions. | Must |
+| GOAL-3 | Each goal shows saved amount, target, percentage complete and a progress bar. If it has a target date, it also shows the monthly amount needed to reach the target in time. | Must |
+| GOAL-4 | A goal reaching its target is marked **Completed**. Users can archive goals. | Must |
+| GOAL-5 | Users can edit and delete goals and contributions. | Must |
+| GOAL-6 | Goals are independent of accounts: contributions are records of intent, not money movements, and do not change account balances. | Must |
+
+#### Additions to v1 features
+
+| ID | Requirement | Priority |
+|---|---|---|
+| TXN-10 | Transactions imported from CSV are marked as imported. | Should |
+| DASH-7 | A budget overview shows the current month's budgets that are at warning level or over budget. | Should |
+| DASH-9 | A savings goals summary shows active goals and their progress. | Should |
+| DATA-6 | The JSON backup and restore also cover budgets, goals, contributions and import profiles. | Must |
+| PERF-4 | A 5 MB CSV file imports in under 10 seconds. | Must |
+
+MNT-2 also applies to the budget, CSV parsing and duplicate detection logic.
+
+#### Assumptions
+
+- Bank statements can be exported as CSV from the bank's net-banking site. PDF and Excel statements are not supported in v1.1.
+
+#### Acceptance criteria
+
+- A real SBI and a real Bank of Baroda CSV statement import correctly using saved profiles.
