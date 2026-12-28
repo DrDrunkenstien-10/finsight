@@ -12,6 +12,7 @@ beforeEach(
   () =>
     void mockApi({
       'GET /auth/status': () => Response.json(signedIn),
+      'GET /accounts': () => Response.json([]),
       'GET /categories': () => Response.json([]),
     }),
 )

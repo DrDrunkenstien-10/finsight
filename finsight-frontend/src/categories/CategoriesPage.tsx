@@ -2,6 +2,7 @@ import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { type RefObject, useRef } from 'react'
 import { toast } from 'sonner'
 import { FormError } from '@/components/FormError'
+import { RowButton } from '@/components/RowButton'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
@@ -142,24 +143,5 @@ function CategoryRow({
         </>
       )}
     </li>
-  )
-}
-
-function RowButton({
-  label,
-  icon: Icon,
-  ...props
-}: { label: string; icon: typeof PencilIcon } & React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      title={label}
-      className="size-11 text-muted-foreground md:size-9"
-      {...props}
-    >
-      <Icon aria-hidden />
-    </Button>
   )
 }

@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { AccountsPage } from '@/accounts/AccountsPage'
 import { AuthGate } from '@/auth/AuthGate'
 import { LoginPage } from '@/auth/LoginPage'
 import { SetupPage } from '@/auth/SetupPage'
@@ -30,7 +31,7 @@ export const routes: RouteObject[] = [
               { path: '/', element: <PlaceholderPage title="Dashboard" /> },
               { path: '/transactions', element: <PlaceholderPage title="Transactions" /> },
               { path: '/transactions/new', element: <PlaceholderPage title="Add transaction" /> },
-              { path: '/accounts', element: <PlaceholderPage title="Accounts" /> },
+              { path: '/accounts', element: <AccountsPage /> },
               { path: '/categories', element: <CategoriesPage /> },
               { path: '/budgets', element: <PlaceholderPage title="Budgets" /> },
               { path: '/goals', element: <PlaceholderPage title="Goals" /> },
