@@ -100,7 +100,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | ACC-1 | Users can create accounts with a **name**, **type** and **opening balance** (which may be zero or negative). Types: `Bank`, `Cash`. | Must |
 | ACC-2 | An account's current balance is calculated as: opening balance + income − expenses ± transfers. | Must |
 | ACC-4 | Users can edit an account's name, type and opening balance. | Must |
-| ACC-5 | An account with no transactions can be deleted. An account with transactions can only be **archived**: it is hidden from entry forms but its history stays in reports and totals. | Must |
+| ACC-5 | An account with no transactions can be deleted. An account with transactions can only be **archived**: it is hidden from entry forms and left out of the accounts list total (ACC-6), but its history stays in reports and its balance in net worth (DASH-3). An archived account can be restored. | Must |
 | ACC-6 | The accounts list shows each account's current balance and the total across all active accounts. | Must |
 | ACC-7 | Account names must be unique. | Must |
 
