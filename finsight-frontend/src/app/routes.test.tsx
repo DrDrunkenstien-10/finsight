@@ -90,8 +90,9 @@ test('switches theme and remembers the choice', async () => {
 
 test('replaces the page while offline and restores it afterwards', async () => {
   const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
-  renderAt('/')
-  const title = await heading('Dashboard')
+  // A page that loads nothing, because loading shows a status too.
+  renderAt('/budgets')
+  const title = await heading('Budgets')
 
   onLine.mockReturnValue(false)
   act(() => void window.dispatchEvent(new Event('offline')))

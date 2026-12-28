@@ -8,6 +8,19 @@ export function formatPaise(paise: number): string {
   return inr.format(paise / 100)
 }
 
+const shortInr = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  notation: 'compact',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 1,
+})
+
+/** Rounds paise to a short amount for a chart axis: `13000000` becomes `₹1.3L`. */
+export function formatPaiseShort(paise: number): string {
+  return shortInr.format(paise / 100)
+}
+
 /** Reads rupees as typed, such as `1,25,000.50` or `-500`, into integer paise. Null if that isn't possible. */
 export function parsePaise(text: string): number | null {
   const match = /^(-?)₹?(\d+)(?:\.(\d{0,2}))?$/.exec(text.replace(/[\s,]/g, ''))

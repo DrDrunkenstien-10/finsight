@@ -138,7 +138,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | DASH-2 | A period selector offers: this month (default), last month, a chosen month, this financial year (April–March) and a custom range. | Must |
 | DASH-3 | Summary cards: **net worth** (sum of all account balances), **income**, **expenses** and **savings rate** for the selected period. | Must |
 | DASH-4 | Savings rate = (income − expenses) ÷ income × 100. It shows "—" when income is zero. Transfers are excluded from income and expenses. | Must |
-| DASH-5 | A chart shows spending by category for the selected period. | Must |
+| DASH-5 | A chart shows spending by category for the selected period. Each category links to its transactions in that period. | Must |
 | DASH-6 | A chart shows monthly income vs. expenses for the last 12 months. | Must |
 | DASH-8 | A list shows the 5–10 most recent transactions. | Should |
 
@@ -276,7 +276,7 @@ The layout was checked against a real statement from November 2026, which had on
 | Server data | TanStack Query |
 | Forms and validation | React Hook Form, Zod |
 | Tables | TanStack Table |
-| Charts | Recharts (through shadcn/ui charts) |
+| Charts | Recharts |
 | Dates | date-fns |
 | Money formatting | `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })` |
 | PWA | `vite-plugin-pwa` |

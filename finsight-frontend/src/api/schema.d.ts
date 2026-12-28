@@ -212,6 +212,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/monthly-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["monthlyTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/status": {
         parameters: {
             query?: never;
@@ -387,6 +419,31 @@ export interface components {
             size: number;
             /** Format: int64 */
             totalItems: number;
+        };
+        CategorySpending: {
+            /** Format: int64 */
+            categoryId: number;
+            name: string;
+            /** Format: int64 */
+            amount: number;
+        };
+        DashboardSummary: {
+            /** Format: int64 */
+            netWorth: number;
+            /** Format: int64 */
+            income: number;
+            /** Format: int64 */
+            expenses: number;
+            /** Format: double */
+            savingsRate: number | null;
+            spendingByCategory: components["schemas"]["CategorySpending"][];
+        };
+        MonthlyTotals: {
+            month: string;
+            /** Format: int64 */
+            income: number;
+            /** Format: int64 */
+            expenses: number;
         };
     };
     responses: never;
@@ -861,6 +918,49 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AccountResponse"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DashboardSummary"];
+                };
+            };
+        };
+    };
+    monthlyTotals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MonthlyTotals"][];
                 };
             };
         };

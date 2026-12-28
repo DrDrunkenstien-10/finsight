@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatPaise, paiseToText, parsePaise } from './money'
+import { formatPaise, formatPaiseShort, paiseToText, parsePaise } from './money'
 
 test.each([
   [125050, '₹1,250.50'],
@@ -10,6 +10,16 @@ test.each([
   [-125050, '-₹1,250.50'],
 ])('formats %i paise as %s', (paise, expected) => {
   expect(formatPaise(paise)).toBe(expected)
+})
+
+test.each([
+  [0, '₹0'],
+  [85000, '₹850'],
+  [5200000, '₹52K'],
+  [13000000, '₹1.3L'],
+  [12000000000, '₹12Cr'],
+])('shortens %i paise to %s', (paise, expected) => {
+  expect(formatPaiseShort(paise)).toBe(expected)
 })
 
 test.each([

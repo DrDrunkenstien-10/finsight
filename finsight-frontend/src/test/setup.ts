@@ -10,6 +10,13 @@ window.matchMedia = vi.fn((media: string) => ({
   removeEventListener: vi.fn(),
 })) as unknown as typeof window.matchMedia
 
+// Nor ResizeObserver, which the chart uses to fill its container.
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 afterEach(() => {
   cleanup()
   localStorage.clear()

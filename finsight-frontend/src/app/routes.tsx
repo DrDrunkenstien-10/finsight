@@ -4,6 +4,7 @@ import { AuthGate } from '@/auth/AuthGate'
 import { LoginPage } from '@/auth/LoginPage'
 import { SetupPage } from '@/auth/SetupPage'
 import { CategoriesPage } from '@/categories/CategoriesPage'
+import { DashboardPage } from '@/dashboard/DashboardPage'
 import { ImportPage } from '@/import/ImportPage'
 import { AddTransactionPage } from '@/transactions/AddTransactionPage'
 import { EditTransactionPage } from '@/transactions/EditTransactionPage'
@@ -32,7 +33,7 @@ export const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              { path: '/', element: <PlaceholderPage title="Dashboard" /> },
+              { path: '/', element: <DashboardPage /> },
               { path: '/transactions', element: <TransactionsPage /> },
               { path: '/transactions/new', element: <AddTransactionPage /> },
               { path: '/transactions/:id', element: <EditTransactionPage /> },
