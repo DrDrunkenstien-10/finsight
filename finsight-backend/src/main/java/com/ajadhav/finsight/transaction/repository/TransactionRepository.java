@@ -1,5 +1,6 @@
 package com.ajadhav.finsight.transaction.repository;
 
+import com.ajadhav.finsight.transaction.dto.CategoryTotal;
 import com.ajadhav.finsight.transaction.dto.TransactionKey;
 import com.ajadhav.finsight.transaction.model.Transaction;
 import java.time.LocalDate;
@@ -32,5 +33,39 @@ public interface TransactionRepository
 			FROM Transaction t
 			WHERE t.upiTransactionId IS NULL AND t.date BETWEEN :from AND :to""")
 	List<TransactionKey> findKeysWithoutUpiTransactionId(LocalDate from, LocalDate to);
+
+	/** Leaves out transfers, which have no category, and categories without transactions between the dates. */
+	@Query("""
+			SELECT new com.ajadhav.finsight.transaction.dto.CategoryTotal(c.id, c.name, t.type, SUM(t.amount))
+			FROM Transaction t JOIN t.category c
+			WHERE t.date BETWEEN :from AND :to
+			GROUP BY c.id, c.name, t.type
+			ORDER BY SUM(t.amount) DESC, c.name""")
+	List<CategoryTotal> sumByCategory(LocalDate from, LocalDate to);
+
+	/**
+	 * Leaves out months without income or expenses. Not a native query: there, the driver takes the type of a column
+	 * from its first row, so that a small sum there would cut off larger ones.
+	 */
+	@Query("""
+			SELECT SUBSTRING(CAST(t.date AS String), 1, 7) AS month,
+			       SUM(CASE WHEN t.type = INCOME THEN t.amount ELSE 0L END) AS income,
+			       SUM(CASE WHEN t.type = EXPENSE THEN t.amount ELSE 0L END) AS expenses
+			FROM Transaction t
+			WHERE t.type <> TRANSFER AND t.date BETWEEN :from AND :to
+			GROUP BY SUBSTRING(CAST(t.date AS String), 1, 7)""")
+	List<MonthTotal> sumByMonth(LocalDate from, LocalDate to);
+
+	/** One row of {@link #sumByMonth(LocalDate, LocalDate)}. Money is in paise. */
+	interface MonthTotal {
+
+		/** As {@code YYYY-MM}. */
+		String getMonth();
+
+		Long getIncome();
+
+		Long getExpenses();
+
+	}
 
 }

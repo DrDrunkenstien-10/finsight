@@ -248,6 +248,28 @@ WHERE upi_transaction_id IS NULL
   AND txn_date BETWEEN :from AND :to;
 ```
 
+**Income and spending by category in a period (DASH-3, DASH-5)**
+```sql
+-- Transfers have no category, so the join leaves them out. Both dates are inclusive.
+SELECT c.id, c.name, t.type, SUM(t.amount)
+FROM txn t
+JOIN category c ON c.id = t.category_id
+WHERE t.txn_date BETWEEN :from AND :to
+GROUP BY c.id, c.name, t.type
+ORDER BY SUM(t.amount) DESC, c.name;
+```
+
+**Income and expenses by month (DASH-6)**
+```sql
+SELECT substr(txn_date, 1, 7) AS month,
+       SUM(CASE WHEN type = 'INCOME'  THEN amount ELSE 0 END) AS income,
+       SUM(CASE WHEN type = 'EXPENSE' THEN amount ELSE 0 END) AS expenses
+FROM txn
+WHERE type <> 'TRANSFER'
+  AND txn_date BETWEEN :from AND :to
+GROUP BY month;
+```
+
 ---
 
 ## 5. Migration `V1__initial_schema.sql`

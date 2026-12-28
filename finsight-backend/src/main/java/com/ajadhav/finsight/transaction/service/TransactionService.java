@@ -6,6 +6,7 @@ import com.ajadhav.finsight.category.enums.CategoryKind;
 import com.ajadhav.finsight.category.model.Category;
 import com.ajadhav.finsight.category.repository.CategoryRepository;
 import com.ajadhav.finsight.common.exception.InvalidFieldException;
+import com.ajadhav.finsight.transaction.dto.CategoryTotal;
 import com.ajadhav.finsight.transaction.dto.ImportedTransaction;
 import com.ajadhav.finsight.transaction.dto.TransactionFilter;
 import com.ajadhav.finsight.transaction.dto.TransactionKey;
@@ -17,6 +18,7 @@ import com.ajadhav.finsight.transaction.exception.AlreadyImportedException;
 import com.ajadhav.finsight.transaction.exception.TransactionNotFoundException;
 import com.ajadhav.finsight.transaction.model.Transaction;
 import com.ajadhav.finsight.transaction.repository.TransactionRepository;
+import com.ajadhav.finsight.transaction.repository.TransactionRepository.MonthTotal;
 import com.ajadhav.finsight.transaction.repository.TransactionSpecifications;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -99,6 +101,18 @@ public class TransactionService {
 	@Transactional(readOnly = true)
 	public List<TransactionKey> findKeysWithoutUpiTransactionId(LocalDate from, LocalDate to) {
 		return transactions.findKeysWithoutUpiTransactionId(from, to);
+	}
+
+	/** Income and spending per category between two dates, inclusive, largest first. */
+	@Transactional(readOnly = true)
+	public List<CategoryTotal> sumByCategory(LocalDate from, LocalDate to) {
+		return transactions.sumByCategory(from, to);
+	}
+
+	/** Income and spending per month between two dates, inclusive. Leaves out months without either. */
+	@Transactional(readOnly = true)
+	public List<MonthTotal> sumByMonth(LocalDate from, LocalDate to) {
+		return transactions.sumByMonth(from, to);
 	}
 
 	/** Replaces a transaction's details, including its type. It may keep an account that is archived by now. */
