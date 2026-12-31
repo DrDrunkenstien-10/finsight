@@ -19,7 +19,11 @@ import org.springframework.security.web.authentication.rememberme.TokenBasedReme
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/** Session-cookie security for the API. Everything outside {@code /api} is the public app shell. */
+/**
+ * Session-cookie security for the API. Everything outside {@code /api} is the
+ * public app shell. No cookie sets {@code Secure} here: by default each one gets
+ * it when the request came over HTTPS.
+ */
 @Configuration
 @ConditionalOnWebApplication
 class SecurityConfig {
@@ -54,7 +58,7 @@ class SecurityConfig {
 	@Bean
 	CookieCsrfTokenRepository csrfTokenRepository() {
 		CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-		repository.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Strict"));
+		repository.setCookieCustomizer(cookie -> cookie.sameSite("Strict"));
 		return repository;
 	}
 
@@ -66,7 +70,6 @@ class SecurityConfig {
 		// SessionService calls it only when the user asked to be remembered.
 		services.setAlwaysRemember(true);
 		services.setTokenValiditySeconds((int) Duration.ofDays(30).toSeconds());
-		services.setUseSecureCookie(true);
 		services.setCookieCustomizer(cookie -> cookie.setAttribute("SameSite", "Strict"));
 		return services;
 	}

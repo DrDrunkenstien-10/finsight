@@ -9,11 +9,15 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -29,6 +33,9 @@ class AuthCookieTests extends IntegrationTest {
 	private final HttpClient http = HttpClient.newHttpClient();
 
 	private final Map<String, String> cookies = new TreeMap<>();
+
+	/** Whether to act as a reverse proxy that received the request over HTTPS. */
+	private boolean https;
 
 	@LocalServerPort
 	private int port;
@@ -49,14 +56,30 @@ class AuthCookieTests extends IntegrationTest {
 	}
 
 	@Test
-	void allCookiesAreSecureAndSameSiteStrict() throws Exception {
+	void allCookiesAreSameSiteStrict() throws Exception {
 		HttpResponse<String> response = send("POST", "/login", LOGIN);
 		assertThat(response.statusCode()).isEqualTo(200);
 		assertThat(response.headers().allValues("Set-Cookie")).allSatisfy(
-				cookie -> assertThat(cookie).containsIgnoringCase("; Secure").containsIgnoringCase("SameSite=Strict"));
+				cookie -> assertThat(cookie).containsIgnoringCase("SameSite=Strict"));
 		assertThat(setCookie(response, "JSESSIONID")).containsIgnoringCase("HttpOnly");
 		assertThat(setCookie(response, "remember-me")).containsIgnoringCase("HttpOnly");
 		assertThat(setCookie(response, "XSRF-TOKEN")).doesNotContainIgnoringCase("HttpOnly");
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = { true, false })
+	void cookiesAreSecureOnlyOverHttps(boolean overHttps) throws Exception {
+		https = overHttps;
+		cookies.clear();
+		send("GET", "/status", null);
+		HttpResponse<String> login = send("POST", "/login", LOGIN);
+		HttpResponse<String> logout = send("POST", "/logout", null);
+
+		for (String name : List.of("JSESSIONID", "remember-me", "XSRF-TOKEN")) {
+			assertThat(isSecure(setCookie(login, name))).as(name).isEqualTo(overHttps);
+		}
+		assertThat(logout.headers().allValues("Set-Cookie")).isNotEmpty()
+			.allSatisfy(cookie -> assertThat(isSecure(cookie)).isEqualTo(overHttps));
 	}
 
 	@Test
@@ -103,6 +126,9 @@ class AuthCookieTests extends IntegrationTest {
 		HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth" + path))
 			.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
 			.header("Content-Type", "application/json");
+		if (https) {
+			request.header("X-Forwarded-Proto", "https");
+		}
 		if (!cookies.isEmpty()) {
 			request.header("Cookie",
 					cookies.entrySet().stream().map(c -> c.getKey() + "=" + c.getValue()).collect(Collectors.joining("; ")));
@@ -121,6 +147,10 @@ class AuthCookieTests extends IntegrationTest {
 			}
 		}
 		return response;
+	}
+
+	private static boolean isSecure(String cookie) {
+		return cookie.toLowerCase(Locale.ROOT).contains("; secure");
 	}
 
 	/** The last one wins, as in a browser. */
