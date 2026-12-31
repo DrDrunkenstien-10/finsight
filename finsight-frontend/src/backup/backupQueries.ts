@@ -3,6 +3,7 @@ import { api } from '@/api/client'
 import type { components } from '@/api/schema'
 import { authStatusKey } from '@/auth/session'
 import { todayIso } from '@/lib/date'
+import { saveFile } from '@/lib/saveFile'
 
 export type Backup = components['schemas']['Backup']
 
@@ -10,7 +11,11 @@ export type Backup = components['schemas']['Backup']
 export function useDownloadBackup() {
   return useMutation({
     mutationFn: () => api.get<Backup>('/backup'),
-    onSuccess: (backup) => saveFile(backup, `finsight-backup-${todayIso()}.json`),
+    onSuccess: (backup) =>
+      saveFile(
+        new Blob([JSON.stringify(backup)], { type: 'application/json' }),
+        `finsight-backup-${todayIso()}.json`,
+      ),
   })
 }
 
@@ -23,14 +28,4 @@ export function useRestoreBackup() {
     onSettled: () =>
       client.removeQueries({ predicate: (query) => query.queryKey[0] !== authStatusKey[0] }),
   })
-}
-
-function saveFile(content: unknown, name: string) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(content)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  // Not at once, because some browsers start the download later.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

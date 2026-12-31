@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/client'
 import type { components } from '@/api/schema'
+import { todayIso } from '@/lib/date'
+import { saveFile } from '@/lib/saveFile'
 
 type Schemas = components['schemas']
 export type Transaction = Schemas['TransactionResponse']
@@ -16,6 +18,15 @@ export function useTransactions(query: string) {
     queryFn: () => api.get<Schemas['TransactionPage']>(`/transactions${query ? `?${query}` : ''}`),
     // Keeps the list in place while the next page or filter loads.
     placeholderData: keepPreviousData,
+  })
+}
+
+/** Saves every match as a CSV file (DATA-3). `query` holds the filters, and may be empty. */
+export function useExportTransactions() {
+  return useMutation({
+    mutationFn: (query: string) =>
+      api.download(`/transactions/export${query ? `?${query}` : ''}`, 'text/csv'),
+    onSuccess: (file) => saveFile(file, `finsight-transactions-${todayIso()}.csv`),
   })
 }
 

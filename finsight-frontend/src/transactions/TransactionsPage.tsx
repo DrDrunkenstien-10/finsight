@@ -1,13 +1,17 @@
+import { DownloadIcon } from 'lucide-react'
 import { Navigate, useSearchParams } from 'react-router'
+import { toast } from 'sonner'
+import { SubmitButton } from '@/components/SubmitButton'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
+import { errorMessage } from '@/lib/formErrors'
 import { cn } from '@/lib/utils'
 import { filterNames } from './filterNames'
 import { LoadError } from './LoadError'
 import { TransactionFilters } from './TransactionFilters'
 import { TransactionRow } from './TransactionRow'
-import { useTransactions } from './transactionQueries'
+import { useExportTransactions, useTransactions } from './transactionQueries'
 
 /** The filters and the page are in the URL, so that Back and reloading keep them. */
 export function TransactionsPage() {
@@ -18,6 +22,7 @@ export function TransactionsPage() {
   const { data, isPending, isFetching, isPlaceholderData, refetch } = useTransactions(
     backendQuery(params, page),
   )
+  const exportCsv = useExportTransactions()
 
   const withPage = (next: number) => {
     const changed = new URLSearchParams(params)
@@ -35,7 +40,25 @@ export function TransactionsPage() {
   return (
     <>
       <title>Transactions · Finsight</title>
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight">Transactions</h1>
+      <div className="mb-6 flex min-h-11 items-center justify-between gap-2 md:min-h-10">
+        <h1 className="text-2xl font-semibold tracking-tight">Transactions</h1>
+        {!!data?.totalItems && (
+          <SubmitButton
+            type="button"
+            variant="outline"
+            pending={exportCsv.isPending}
+            onClick={() =>
+              // Without the page, because the file has all of them.
+              exportCsv.mutate(backendQuery(params, 1), {
+                onError: (error) => toast.error(errorMessage(error)),
+              })
+            }
+          >
+            {!exportCsv.isPending && <DownloadIcon aria-hidden />}
+            Export CSV
+          </SubmitButton>
+        )}
+      </div>
       <TransactionFilters
         params={params}
         onChange={(filter, value) => {

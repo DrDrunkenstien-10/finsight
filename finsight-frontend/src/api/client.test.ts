@@ -78,3 +78,18 @@ test('a non-JSON error still becomes an ApiError', async () => {
   expect(error.status).toBe(502)
   expect(error.message).toBe('Request failed with status 502')
 })
+
+test('download asks for the type and returns the file', async () => {
+  fetchMock.mockResolvedValue(new Response('a,b'))
+
+  const file = await api.download('/transactions/export', 'text/csv')
+  expect(await file.text()).toBe('a,b')
+  expect(sentHeaders().get('Accept')).toBe('text/csv, application/problem+json')
+})
+
+test('a failed download becomes an ApiError', async () => {
+  fetchMock.mockResolvedValue(Response.json({ detail: 'Validation failed' }, { status: 400 }))
+
+  const error = await failure(api.download('/transactions/export', 'text/csv'))
+  expect(error.message).toBe('Validation failed')
+})

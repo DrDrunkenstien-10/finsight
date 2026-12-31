@@ -1,10 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { Account } from '@/accounts/accountQueries'
 import type { Category } from '@/categories/categoryQueries'
 import { todayIso } from '@/lib/date'
 import { mockApi, problem, renderApp } from '@/test/app'
+import { mockDownloads } from '@/test/downloads'
 import type { Transaction } from './transactionQueries'
 
 const signedIn = { setupRequired: false, username: 'asha' }
@@ -342,4 +344,37 @@ test('says when a transaction does not exist', async () => {
   })
   expect(await screen.findByText(/This transaction doesn't exist/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'Go to Transactions' })).toBeVisible()
+})
+
+test('exports every match of the current filters as a dated file', async () => {
+  const saved = mockDownloads()
+  const csv = '\uFEFFDate,Type\r\n2026-12-26,Income\r\n'
+  open('/transactions?type=INCOME&q=pay&page=2', {
+    'GET /transactions?type=INCOME&q=pay&page=1': () => pageOf([income], 1, 51),
+    'GET /transactions/export?type=INCOME&q=pay': () =>
+      new Response(csv, { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } }),
+  })
+  await userEvent.click(await screen.findByRole('button', { name: 'Export CSV' }))
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce())
+  const [name, file] = saved.mock.calls[0]
+  expect(name).toBe(`finsight-transactions-${todayIso()}.csv`)
+  // Not text(), which would hide a lost byte order mark.
+  expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([...new TextEncoder().encode(csv)])
+})
+
+test('says why an export failed', async () => {
+  const saved = mockDownloads()
+  const error = vi.spyOn(toast, 'error')
+  open('/transactions', {
+    'GET /transactions/export': () => problem(500, 'Something went wrong'),
+  })
+  await userEvent.click(await screen.findByRole('button', { name: 'Export CSV' }))
+  await waitFor(() => expect(error).toHaveBeenCalledWith('Something went wrong'))
+  expect(saved).not.toHaveBeenCalled()
+})
+
+test('offers no export without transactions', async () => {
+  open('/transactions', { 'GET /transactions': () => pageOf([]) })
+  await screen.findByText(/No transactions yet/)
+  expect(screen.queryByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
 })

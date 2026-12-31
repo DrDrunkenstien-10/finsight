@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { todayIso } from '@/lib/date'
 import { mockApi, problem, renderApp } from '@/test/app'
+import { mockDownloads } from '@/test/downloads'
 import type { Backup } from './backupQueries'
 
 const signedIn = { setupRequired: false, username: 'asha' }
@@ -22,25 +23,12 @@ const backup: Backup = {
   gpayAccountMatches: [],
 }
 
-const saved = vi.fn<(name: string, content: Blob) => void>()
-
+let saved: ReturnType<typeof mockDownloads>
 beforeEach(() => {
-  // jsdom has neither object URLs nor downloads.
-  let content: Blob
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-    this: HTMLAnchorElement,
-  ) {
-    saved(this.download, content)
-  })
-  URL.createObjectURL = vi.fn((blob: Blob) => {
-    content = blob
-    return 'blob:backup'
-  })
-  URL.revokeObjectURL = vi.fn()
+  saved = mockDownloads()
 })
 
 afterEach(() => {
-  saved.mockReset()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
