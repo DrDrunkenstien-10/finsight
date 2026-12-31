@@ -31,8 +31,6 @@ test.each([
   ['/transactions/new', 'Add transaction'],
   ['/accounts', 'Accounts'],
   ['/categories', 'Categories'],
-  ['/budgets', 'Budgets'],
-  ['/goals', 'Goals'],
   ['/import', 'Import'],
   ['/settings', 'Settings'],
   ['/nope', 'Page not found'],
@@ -42,16 +40,16 @@ test.each([
 })
 
 test('marks only the current section in the sidebar', () => {
-  renderAt('/budgets')
+  renderAt('/settings')
   const sidebar = within(screen.getByRole('navigation', { name: 'Sidebar' }))
   const current = sidebar
     .getAllByRole('link')
     .filter((link) => link.getAttribute('aria-current') === 'page')
-  expect(current.map((link) => link.textContent)).toEqual(['Budgets'])
+  expect(current.map((link) => link.textContent)).toEqual(['Settings'])
 })
 
 test('Add transaction is one click away', async () => {
-  renderAt('/goals')
+  renderAt('/settings')
   await userEvent.click(screen.getByRole('link', { name: 'Add transaction' }))
   expect(await heading('Add transaction')).toBeVisible()
 })
@@ -91,8 +89,8 @@ test('switches theme and remembers the choice', async () => {
 test('replaces the page while offline and restores it afterwards', async () => {
   const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
   // A page that loads nothing, because loading shows a status too.
-  renderAt('/budgets')
-  const title = await heading('Budgets')
+  renderAt('/nope')
+  const title = await heading('Page not found')
 
   onLine.mockReturnValue(false)
   act(() => void window.dispatchEvent(new Event('offline')))

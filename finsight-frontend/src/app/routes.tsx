@@ -12,7 +12,6 @@ import { TransactionsPage } from '@/transactions/TransactionsPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
-import { PlaceholderPage } from './PlaceholderPage'
 import { SettingsPage } from './SettingsPage'
 
 export const routes: RouteObject[] = [
@@ -39,8 +38,6 @@ export const routes: RouteObject[] = [
               { path: '/transactions/:id', element: <EditTransactionPage /> },
               { path: '/accounts', element: <AccountsPage /> },
               { path: '/categories', element: <CategoriesPage /> },
-              { path: '/budgets', element: <PlaceholderPage title="Budgets" /> },
-              { path: '/goals', element: <PlaceholderPage title="Goals" /> },
               { path: '/import', element: <ImportPage /> },
               { path: '/settings', element: <SettingsPage /> },
               { path: '*', element: <NotFoundPage /> },

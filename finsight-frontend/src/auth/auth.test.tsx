@@ -43,9 +43,9 @@ afterEach(() => {
 })
 
 test.each([
-  ['a new install', newInstall, '/budgets', 'Set up Finsight'],
+  ['a new install', newInstall, '/settings', 'Set up Finsight'],
   ['a new install', newInstall, '/login', 'Set up Finsight'],
-  ['signed out', signedOut, '/budgets', 'Sign in'],
+  ['signed out', signedOut, '/settings', 'Sign in'],
   ['signed out', signedOut, '/setup', 'Sign in'],
   ['signed in', signedIn, '/login', 'Dashboard'],
   ['signed in', signedIn, '/setup', 'Dashboard'],
@@ -113,8 +113,8 @@ test('an expired session clears the data, signs out and comes back to the same p
   const { server } = backend(signedIn, {
     'GET /accounts': () => problem(401, 'Sign in to continue'),
   })
-  const { client } = renderApp('/budgets', signedIn)
-  await heading('Budgets')
+  const { client } = renderApp('/settings', signedIn)
+  await heading('Settings')
   client.setQueryData(['transactions'], [{ amount: 125050 }])
 
   server.status = signedOut
@@ -127,16 +127,16 @@ test('an expired session clears the data, signs out and comes back to the same p
   await heading('Sign in')
   expect(client.getQueryData(['transactions'])).toBeUndefined()
   await logIn()
-  expect(await heading('Budgets')).toBeVisible()
+  expect(await heading('Settings')).toBeVisible()
 })
 
 test('signing out clears the data and shows the sign-in page', async () => {
   backend(signedIn)
-  const { client } = renderApp('/goals', signedIn)
-  client.setQueryData(['goals'], [{ name: 'Trip' }])
+  const { client } = renderApp('/settings', signedIn)
+  client.setQueryData(['accounts'], [{ name: 'Savings' }])
   await press('Sign out')
   expect(await heading('Sign in')).toBeVisible()
-  expect(client.getQueryData(['goals'])).toBeUndefined()
+  expect(client.getQueryData(['accounts'])).toBeUndefined()
 })
 
 test('signing in after signing out opens the dashboard', async () => {
@@ -150,10 +150,10 @@ test('signing in after signing out opens the dashboard', async () => {
 
 test('a failed sign-out keeps the user signed in', async () => {
   backend(signedIn, { 'POST /auth/logout': () => problem(500, 'Something went wrong') })
-  renderApp('/goals', signedIn)
+  renderApp('/settings', signedIn)
   await press('Sign out')
   await waitFor(() => expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled())
-  expect(await heading('Goals')).toBeVisible()
+  expect(await heading('Settings')).toBeVisible()
 })
 
 async function fillSetup(password = PASSWORD, repeated = password) {
