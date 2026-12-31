@@ -64,6 +64,17 @@ public class TransactionService {
 				page.getTotalElements());
 	}
 
+	/**
+	 * Every matching transaction as a CSV file, newest first (DATA-3). Built in memory, because a slow download would
+	 * otherwise block the only database connection.
+	 * @param filter its page and size are ignored
+	 */
+	@Transactional(readOnly = true)
+	public byte[] exportCsv(TransactionFilter filter) {
+		return TransactionCsvWriter
+			.write(transactions.findAll(TransactionSpecifications.matching(filter), NEWEST_FIRST));
+	}
+
 	/** A single transaction. */
 	@Transactional(readOnly = true)
 	public TransactionResponse get(long id) {

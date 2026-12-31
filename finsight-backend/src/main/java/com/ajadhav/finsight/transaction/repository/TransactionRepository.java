@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,6 +23,11 @@ public interface TransactionRepository
 	@Override
 	@EntityGraph(attributePaths = { "account", "toAccount", "category" })
 	Page<Transaction> findAll(Specification<Transaction> specification, Pageable pageable);
+
+	/** Loads the accounts and categories in the same query, as above. */
+	@Override
+	@EntityGraph(attributePaths = { "account", "toAccount", "category" })
+	List<Transaction> findAll(Specification<Transaction> specification, Sort sort);
 
 	/** Those of the given UPI transaction IDs that are already stored. */
 	@Query("SELECT t.upiTransactionId FROM Transaction t WHERE t.upiTransactionId IN :ids")

@@ -10,10 +10,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ajadhav.finsight.IntegrationTest;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,6 +73,7 @@ class TransactionControllerTests extends IntegrationTest {
 	void everyRequestNeedsASession() throws Exception {
 		mvc.perform(get(URL)).andExpect(status().isUnauthorized());
 		mvc.perform(get(URL + "/1")).andExpect(status().isUnauthorized());
+		mvc.perform(get(URL + "/export")).andExpect(status().isUnauthorized());
 		mvc.perform(delete(URL + "/1").with(csrf())).andExpect(status().isUnauthorized());
 	}
 
@@ -267,6 +270,44 @@ class TransactionControllerTests extends IntegrationTest {
 			"size=0", "size=101" })
 	void refusesInvalidListParameters(String query) throws Exception {
 		assertFieldError(request(get(URL + "?" + query)), query.substring(0, query.indexOf('=')));
+	}
+
+	@Test
+	void exportsAsAFile() throws Exception {
+		jdbc.update("UPDATE txn SET imported = 1, upi_transaction_id = '012345678901', amount = 125050 WHERE id = ?",
+				insert("EXPENSE", "2026-12-26", bank, null, groceries, "किराना", "a note"));
+		request(get(URL + "/export")).andExpect(status().isOk())
+			.andExpect(header().string("Content-Type", "text/csv;charset=UTF-8"))
+			.andExpect(header().string("Content-Disposition", "attachment; filename=\"finsight-transactions.csv\""));
+		assertThat(export("")).startsWith("\uFEFFDate,Type,")
+			.endsWith("\r\n2026-12-26,Expense,1250.50,SBI,,Groceries,किराना,a note,012345678901,Yes\r\n");
+	}
+
+	@Test
+	void exportsEveryMatchAndNotJustOnePage() throws Exception {
+		for (int i = 0; i < 60; i++) {
+			insert("EXPENSE", "2026-12-01", bank, null, groceries, "rice", null);
+		}
+		insert("TRANSFER", "2026-12-03", bank, cash, null, "atm", null);
+		insert("INCOME", "2026-12-02", archived, null, salary, "pay", null);
+
+		assertThat(export("")).hasLineCount(63).containsSubsequence("atm", "pay", "rice");
+		assertThat(export("?size=1&page=1")).hasLineCount(63);
+		assertThat(export("?type=EXPENSE")).hasLineCount(61).doesNotContain("atm", "pay");
+		assertThat(export("?accountId=" + cash + "&from=2026-12-02&q=AT")).hasLineCount(2)
+			.contains("2026-12-03,Transfer,1.00,SBI,Cash,,atm,,,No");
+		assertThat(export("?q=nothing")).hasLineCount(1);
+	}
+
+	@Test
+	void refusesToExportWithAnInvalidFilter() throws Exception {
+		assertFieldError(request(get(URL + "/export?from=abc").accept("text/csv", "application/problem+json")), "from");
+	}
+
+	private String export(String query) throws Exception {
+		return request(get(URL + "/export" + query)).andReturn()
+			.getResponse()
+			.getContentAsString(StandardCharsets.UTF_8);
 	}
 
 	private void assertList(String query, String... descriptions) throws Exception {
