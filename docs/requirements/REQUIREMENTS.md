@@ -11,7 +11,7 @@
 
 ## 1. Overview
 
-Finsight is a self-hosted personal finance manager for tracking income, spending and savings across bank accounts and cash. It is a web app installed with Docker on a server the user controls (for example a VPS). It can be used from any device through the browser or installed as a Progressive Web App (PWA).
+Finsight is a self-hosted personal finance manager for tracking income, spending and savings across bank accounts and cash. It is a web app installed with Docker, either on the user's own computer (Windows, macOS or Linux) or on a server they control (for example a VPS). On a computer it is used from that computer; on a server with HTTPS it can be used from any device. It runs in the browser or as an installed Progressive Web App (PWA).
 
 v1 is built for India: all amounts are in Indian Rupees (₹, INR) and follow Indian formatting conventions.
 
@@ -34,7 +34,7 @@ v1 is built for India: all amounts are in Indian Rupees (₹, INR) and follow In
 
 | User | Description |
 |---|---|
-| **Primary** | A technically comfortable individual in India who self-hosts the app with Docker on a VPS or home server and uses it from laptop and phone. |
+| **Primary** | A technically comfortable individual in India who self-hosts the app with Docker, on their own computer for use there or on a VPS or home server for use from laptop and phone. |
 | **Secondary** | Friends and family with similar technical skills who run their own separate copy. |
 
 Each install serves **one user** with one login. Users do not share data between installs.
@@ -53,7 +53,7 @@ Each install serves **one user** with one login. Users do not share data between
 7. India localisation (INR, number grouping, dates)
 8. Installable PWA with a responsive UI
 9. Google Pay statement import (PDF)
-10. Docker-based deployment with automatic HTTPS
+10. Docker-based deployment on a computer (HTTP on localhost) or a server (optional reverse proxy with automatic HTTPS)
 
 ### 3.2 Out of scope (planned for later releases)
 - Importing PDF statements other than Google Pay's
@@ -84,7 +84,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | AUTH-2 | Passwords must be at least 12 characters. | Must |
 | AUTH-3 | Users sign in with username and password. All `/api/**` endpoints except login, setup status and setup require an authenticated session. | Must |
 | AUTH-4 | Passwords are stored only as BCrypt hashes. | Must |
-| AUTH-5 | Sessions use a secure, `HttpOnly`, `SameSite=Strict` cookie. Write requests are protected against CSRF. | Must |
+| AUTH-5 | Sessions use an `HttpOnly`, `SameSite=Strict` cookie. All cookies are also marked `Secure` when the request came over HTTPS, directly or through a reverse proxy. Write requests are protected against CSRF. | Must |
 | AUTH-6 | Sessions expire after 30 minutes of inactivity unless **Remember me** is selected, which keeps the user signed in for 30 days. | Must |
 | AUTH-7 | Users can sign out from any screen. | Must |
 | AUTH-8 | Failed sign-ins are rate-limited per client IP (for example, after 5 failures in 15 minutes, further attempts are delayed). The account is never permanently locked. | Must |
@@ -198,9 +198,9 @@ The layout was checked against a real statement from November 2026, which had on
 ### 5.1 Security
 | ID | Requirement |
 |---|---|
-| SEC-1 | The app is served only over HTTPS through the bundled Caddy reverse proxy, which obtains and renews Let's Encrypt certificates automatically. |
-| SEC-2 | The app container's port is not published to the host; only Caddy (ports 80 and 443) is reachable from outside. |
-| SEC-3 | Responses include security headers: HSTS, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options (or `frame-ancestors`), Referrer-Policy. |
+| SEC-1 | By default the app is served over plain HTTP to the computer it runs on only. Access from any other device goes through an HTTPS reverse proxy: the optional bundled Caddy, which obtains and renews Let's Encrypt certificates automatically, or the user's own. |
+| SEC-2 | The app's port is published only on `127.0.0.1`, never on all network interfaces. With the bundled Caddy, only ports 80 and 443 are reachable from outside. |
+| SEC-3 | The app itself sends security headers, so they apply with any proxy or none: HSTS (over HTTPS only), Content-Security-Policy, X-Content-Type-Options, X-Frame-Options (or `frame-ancestors`), Referrer-Policy. |
 | SEC-4 | Every API endpoint validates its input on the server. Error responses never include stack traces. |
 | SEC-5 | No passwords, session IDs or financial data are written to logs. |
 | SEC-6 | No data is sent to any third-party service. The app makes no outbound network calls. |
@@ -285,7 +285,7 @@ The layout was checked against a real statement from November 2026, which had on
 | Area | Technology |
 |---|---|
 | Containers | Docker, Docker Compose |
-| Reverse proxy and HTTPS | Caddy (automatic Let's Encrypt certificates) |
+| Reverse proxy and HTTPS (optional) | Caddy (automatic Let's Encrypt certificates) |
 
 ---
 
@@ -293,22 +293,24 @@ The layout was checked against a real statement from November 2026, which had on
 
 ### 7.1 Architecture
 ```
- Browser / installed PWA
-          │  HTTPS (443)
-          ▼
- ┌──────────────────┐
- │      Caddy       │  TLS, security headers
- └────────┬─────────┘
-          │  HTTP (internal Docker network)
-          ▼
- ┌──────────────────────────────────┐
- │   Spring Boot app (one JAR)      │
- │   • /api/**  → REST API          │
- │   • /**      → React app (static)│
- └────────┬─────────────────────────┘
-          │
-          ▼
-   SQLite file: /data/finsight.db (Docker volume)
+ On a computer                On a server
+ Browser / PWA                Browser / PWA on any device
+       │                            │  HTTPS (443)
+       │                            ▼
+       │                  ┌────────────────────┐
+       │                  │ Caddy (optional)   │  TLS
+       │                  │ or your own proxy  │
+       │                  └─────────┬──────────┘
+       │  HTTP (127.0.0.1:8080)     │  HTTP (same machine)
+       ▼                            ▼
+ ┌────────────────────────────────────────────┐
+ │   Spring Boot app (one JAR)                │
+ │   • /api/**  → REST API                    │
+ │   • /**      → React app (static)          │
+ └─────────────────────┬──────────────────────┘
+                       │
+                       ▼
+     SQLite file: /data/finsight.db (Docker volume)
 ```
 
 - The React app and the API are served from the same origin, so no CORS configuration is needed.
@@ -322,7 +324,7 @@ finsight/
 ├── finsight-backend/             Spring Boot (Maven)
 ├── finsight-frontend/            React + Vite
 ├── Dockerfile           multi-stage build
-├── docker-compose.yml   app + Caddy
+├── docker-compose.yml   app + optional Caddy
 ├── Caddyfile
 └── README.md
 ```
@@ -334,19 +336,24 @@ A multi-stage `Dockerfile`:
 3. **Runtime stage:** a slim Eclipse Temurin JRE 17 image that runs the JAR as a non-root user.
 
 ### 7.4 Deployment
-- `docker-compose.yml` defines two services, `app` and `caddy`, plus volumes for the app data and Caddy's certificates.
+- `docker-compose.yml` defines two services, `app` and `caddy`, plus volumes for the app data and Caddy's certificates. `caddy` belongs to the Compose profile `https`, so it runs only when that profile is turned on.
 - Configuration through environment variables (in a `.env` file):
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `DOMAIN` | Public domain name for Caddy and HTTPS | `localhost` |
+| `PORT` | Port on `127.0.0.1` where the app is reachable | `8080` |
+| `COMPOSE_PROFILES` | Set to `https` to run the bundled Caddy | Not set |
+| `DOMAIN` | Public domain name for Caddy; required with the `https` profile | Not set |
 | `TZ` | App time zone | `Asia/Kolkata` |
 | `SESSION_TIMEOUT` | Idle session timeout | `30m` |
 | `DATA_DIR` | Existing folder for the database and the remember-me key | `./data` (`/data` in Docker) |
 
-- **Install:** clone the repository (or download the compose files), set `DOMAIN` in `.env`, point the domain's DNS at the server, run `docker compose up -d`, open `https://<DOMAIN>` and complete the setup screen with the setup code from `docker compose logs app`.
-- **Update:** `docker compose pull && docker compose up -d`. Migrations run automatically.
-- **Local use:** with `DOMAIN=localhost`, Caddy serves HTTPS with a locally trusted certificate.
+- **Install on a computer:** install Docker (Docker Desktop on Windows and macOS), clone the repository, run `docker compose up -d`, open `http://localhost:8080` and complete the setup screen with the setup code from `docker compose logs app`. The app can be used only from that computer.
+- **Install on a server:** as above, but first set `COMPOSE_PROFILES=https` and `DOMAIN` in `.env` and point the domain's DNS at the server. Then open `https://<DOMAIN>`.
+- **Use your own reverse proxy:** leave the `https` profile off and forward HTTPS traffic to `127.0.0.1:8080`. The proxy must run on the same machine and set the `X-Forwarded-For` and `X-Forwarded-Proto` headers itself, replacing any sent by the client.
+- **Phone access without a public server:** the README mentions a private VPN with HTTPS, such as Tailscale, as an alternative.
+- **Update:** `git pull && docker compose up -d --build`. Migrations run automatically.
+- **Images:** the app image is built on the user's machine from the `Dockerfile`; v1 publishes no ready-made images. The README explains how to add swap space on a 1 GB server, where the build could otherwise run out of memory.
 
 ### 7.5 Development
 - Backend runs on `http://localhost:8080`; frontend dev server on `http://localhost:5173`.
@@ -375,7 +382,7 @@ The tables, constraints, indexes and initial migrations are defined in [SCHEMA.m
 ## 9. Assumptions
 
 1. **One user per install.** Each install has exactly one login. Multiple users with separate data are out of scope for v1.
-2. Self-hosters can use Docker, edit a `.env` file and configure DNS for a domain.
+2. Self-hosters can use Docker. Those who use a server can also edit a `.env` file and configure DNS for a domain.
 3. Google Pay statements are downloaded by the user as PDFs with selectable text. A change to Google's layout may require an app update.
 
 ---
@@ -384,8 +391,8 @@ The tables, constraints, indexes and initial migrations are defined in [SCHEMA.m
 
 v1 is ready when:
 1. All **Must** requirements in section 4 are implemented and pass their tests.
-2. A fresh install on a 1 vCPU / 1 GB VPS works by following only the README: setup, HTTPS, sign-in.
-3. The app can be installed as a PWA on an Android phone, an iPhone and a desktop browser.
+2. Fresh installs work by following only the README: on a 1 vCPU / 1 GB VPS (setup, HTTPS, sign-in) and on Windows, macOS and Linux computers (setup and sign-in over `http://localhost:8080`, including in Safari on macOS).
+3. The app can be installed as a PWA from a server on an Android phone, an iPhone and a desktop browser, and from `localhost` on a desktop browser.
 4. A backup taken on one install restores correctly on a fresh install.
 5. Upgrading from one build to a newer one keeps all data.
 6. A real Google Pay monthly statement imports correctly, and importing it again adds nothing.
