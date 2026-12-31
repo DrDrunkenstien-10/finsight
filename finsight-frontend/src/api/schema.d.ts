@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/backup/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/setup": {
         parameters: {
             query?: never;
@@ -189,7 +205,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["restore"];
+        post: operations["restore_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -236,6 +252,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["monthlyTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["download"];
         put?: never;
         post?: never;
         delete?: never;
@@ -396,6 +428,75 @@ export interface components {
             name: string;
             /** @enum {string} */
             kind: "INCOME" | "EXPENSE";
+        };
+        Backup: {
+            /** Format: int32 */
+            formatVersion: number;
+            /** Format: date-time */
+            createdAt: string;
+            accounts: components["schemas"]["BackupAccount"][];
+            categories: components["schemas"]["BackupCategory"][];
+            transactions: components["schemas"]["BackupTransaction"][];
+            gpayAccountMatches: components["schemas"]["BackupAccountMatch"][];
+        };
+        BackupAccount: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @enum {string} */
+            type: "BANK" | "CASH";
+            /** Format: int64 */
+            openingBalance: number;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BackupAccountMatch: {
+            bankAccount: string;
+            /** Format: int64 */
+            accountId: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BackupCategory: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @enum {string} */
+            kind: "INCOME" | "EXPENSE";
+            system: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BackupTransaction: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            type: "INCOME" | "EXPENSE" | "TRANSFER";
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            amount: number;
+            /** Format: int64 */
+            accountId: number;
+            /** Format: int64 */
+            toAccountId: number | null;
+            /** Format: int64 */
+            categoryId: number | null;
+            description: string | null;
+            note: string | null;
+            imported: boolean;
+            upiTransactionId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         SetupRequest: {
             setupCode: string;
@@ -786,6 +887,28 @@ export interface operations {
             };
         };
     };
+    restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Backup"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     setUp: {
         parameters: {
             query?: never;
@@ -878,7 +1001,7 @@ export interface operations {
             };
         };
     };
-    restore: {
+    restore_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -961,6 +1084,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MonthlyTotals"][];
+                };
+            };
+        };
+    };
+    download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Backup"];
                 };
             };
         };
