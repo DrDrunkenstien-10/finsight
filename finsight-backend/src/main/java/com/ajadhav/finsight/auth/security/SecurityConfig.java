@@ -17,16 +17,22 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationFilter;
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * Session-cookie security for the API. Everything outside {@code /api} is the
- * public app shell. No cookie sets {@code Secure} here: by default each one gets
- * it when the request came over HTTPS.
+ * Session-cookie security for the API, and security headers for every response.
+ * Everything outside {@code /api} is the public app shell. No cookie sets
+ * {@code Secure} here: by default each one gets it when the request came over
+ * HTTPS.
  */
 @Configuration
 @ConditionalOnWebApplication
 class SecurityConfig {
+
+	/** Inline styles are allowed because UI libraries add {@code <style>} elements. Inline scripts are not. */
+	private static final String CONTENT_SECURITY_POLICY = "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+			+ "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, CookieCsrfTokenRepository csrfTokens,
@@ -51,6 +57,12 @@ class SecurityConfig {
 				.authenticationEntryPoint((request, response, ex) -> errors.resolveException(request, response, null, ex))
 				.accessDeniedHandler((request, response, ex) -> errors.resolveException(request, response, null, ex)))
 			.requestCache(AbstractHttpConfigurer::disable)
+			// Adds to the defaults, which include X-Content-Type-Options and X-Frame-Options.
+			.headers(headers -> headers
+				.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+				.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN))
+				// Sent over HTTPS only. Other subdomains aren't ours to force onto HTTPS.
+				.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(false)))
 			.build();
 	}
 

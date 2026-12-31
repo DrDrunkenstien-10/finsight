@@ -91,5 +91,6 @@ The folders are `finsight-backend/` and `finsight-frontend/` (REQUIREMENTS §7.2
 
 **Security and privacy**
 - Session-cookie authentication with CSRF protection, not JWT. Cookies are `Secure` only when the request came over HTTPS (AUTH-5).
+- The app sends its own security headers (`SecurityConfig`). The Content-Security-Policy allows only same-origin resources and no inline scripts.
 - The app makes no outbound network calls, and financial data must not appear in logs.
 - The service worker must never cache `/api/**`, and no financial data goes in browser storage.
