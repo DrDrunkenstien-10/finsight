@@ -493,3 +493,24 @@ CREATE INDEX ix_gpay_account_match_account ON gpay_account_match (account_id);
 5. **No `user_id` columns.** Adding multiple users later means a migration that adds `user_id` to every table and changes the unique constraints to include it.
 6. **Description search uses `LIKE`**, which is fast enough at this size. SQLite full-text search (FTS5) can be added later.
 7. **Import profiles use fixed columns rather than a JSON field,** so the database validates them. New mapping options will need a migration.
+
+---
+
+## 10. Backup file format
+
+The JSON backup (DATA-1) has this shape. Money, dates and timestamps are written as in the API.
+
+| Field | Contents |
+|---|---|
+| `formatVersion` | `1` |
+| `createdAt` | When the backup was made |
+| `accounts` | `id`, `name`, `type`, `openingBalance`, `archived` |
+| `categories` | `id`, `name`, `kind`, `system` |
+| `transactions` | `id`, `type`, `date`, `amount`, `accountId`, `toAccountId`, `categoryId`, `description`, `note`, `imported`, `upiTransactionId` |
+| `gpayAccountMatches` | `bankAccount`, `accountId` |
+
+Every entry also has its `createdAt` and `updatedAt`. IDs are kept, so that entries can refer to each other.
+
+- The login is left out: the file would expose the password hash. Restoring keeps the login of the install.
+- Budgets, savings goals and import profiles are left out until v1.1 (DATA-6).
+- Any change that an older version of the app would misread raises `formatVersion`. The app refuses versions newer than its own, and must keep reading older ones (DATA-5).
