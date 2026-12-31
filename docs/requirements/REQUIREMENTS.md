@@ -149,8 +149,6 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | DATA-1 | Users can download a full **JSON backup** of all their data (accounts, transactions with their UPI transaction IDs, categories, remembered Google Pay account matches). The backup includes a format version. | Must |
 | DATA-2 | Users can **restore** from a JSON backup. Restoring replaces all existing data, requires explicit confirmation, and is all-or-nothing. | Must |
 | DATA-3 | Users can export transactions to **CSV**, using the current list filters. | Must |
-| DATA-4 | The README documents how to back up the SQLite database file directly and how to schedule off-server backups. | Must |
-| DATA-5 | Backups made by an older v1.x version can be restored into a newer version. | Must |
 
 ### 4.7 Localisation (L10N)
 
@@ -451,6 +449,8 @@ These features were moved out of v1. Their requirement IDs are unchanged. Here, 
 |---|---|---|
 | DASH-7 | A budget overview shows the current month's budgets that are at warning level or over budget. | Should |
 | DASH-9 | A savings goals summary shows active goals and their progress. | Should |
+| DATA-4 | The README documents how to back up the SQLite database file directly and how to schedule off-server backups. | Must |
+| DATA-5 | Backups made by an older v1.x version can be restored into a newer version. | Must |
 | DATA-6 | The JSON backup and restore also cover budgets, goals, contributions and import profiles. | Must |
 | PERF-4 | A 5 MB CSV file imports in under 10 seconds. | Must |
 
