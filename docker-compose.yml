@@ -33,8 +33,14 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      # Required only when the https profile is on.
-      DOMAIN: ${COMPOSE_PROFILES:+${DOMAIN:?Set DOMAIN in .env to use the https profile}}
+      DOMAIN: ${DOMAIN:-}
+    # Checks DOMAIN here because older Compose versions would require it even with the https profile off.
+    command:
+      - sh
+      - -c
+      - |
+        [ -n "$$DOMAIN" ] || { echo "Set DOMAIN in .env to use the https profile" >&2; exit 1; }
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
