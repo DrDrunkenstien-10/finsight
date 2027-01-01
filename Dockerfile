@@ -5,7 +5,7 @@ RUN npm ci
 COPY finsight-frontend/ ./
 RUN npm run build
 
-FROM maven:3.10-eclipse-temurin-17 AS backend
+FROM maven:3-eclipse-temurin-27 AS backend
 WORKDIR /build
 COPY finsight-backend/pom.xml ./
 COPY finsight-backend/src/ src/
