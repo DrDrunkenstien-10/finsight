@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Finsight is a self-hosted, single-user personal finance manager for India (INR only), to be deployed with Docker and used as a PWA.
 
-**Current state:** `finsight-backend/` has the foundation (web server, SQLite with Flyway migrations, global exception handler), the authentication API (`auth` package), the categories API (`category` package, with default categories from `V2`), the accounts API (`account` package), the transactions API with CSV export (`transaction` package), the Google Pay statement import API (`gpay` package), the dashboard API (`dashboard` package), the backup and restore API (`backup` package) and serving of the built frontend (`common/web`), but no other features. `finsight-frontend/` has the app shell (navigation, theming, money/date helpers, API client, PWA support), the setup, sign-in and change-password screens (`src/auth`), the categories page (`src/categories`), the accounts page (`src/accounts`), the transactions pages with CSV export (`src/transactions`), the Google Pay import page (`src/import`), the dashboard (`src/dashboard`) and backup and restore on the settings page (`src/backup`). Budgets and goals have no pages until v1.1. The Docker files and some dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
+**Current state:** `finsight-backend/` has the foundation (web server, SQLite with Flyway migrations, global exception handler), the authentication API (`auth` package), the categories API (`category` package, with default categories from `V2`), the accounts API (`account` package), the transactions API with CSV export (`transaction` package), the Google Pay statement import API (`gpay` package), the dashboard API (`dashboard` package), the backup and restore API (`backup` package) and serving of the built frontend (`common/web`), but no other features. `finsight-frontend/` has the app shell (navigation, theming, money/date helpers, API client, PWA support), the setup, sign-in and change-password screens (`src/auth`), the categories page (`src/categories`), the accounts page (`src/accounts`), the transactions pages with CSV export (`src/transactions`), the Google Pay import page (`src/import`), the dashboard (`src/dashboard`) and backup and restore on the settings page (`src/backup`). Budgets and goals have no pages until v1.1. The root has the `Dockerfile`, `docker-compose.yml` and `Caddyfile`. Some dependencies described in the docs don't exist yet. Check `pom.xml` or `package.json` before assuming a library is available.
 
 The design is specified in two documents under `docs/`. Read the relevant section before implementing a feature:
 
@@ -51,6 +51,13 @@ npm run generate:api                          # API types; needs the backend run
 
 Keep TypeScript on 5.9: `openapi-typescript` and `typescript-eslint` don't support 7 yet.
 
+Run from the root (needs Docker):
+
+```bash
+docker compose up -d --build                  # the whole app on http://localhost:8080
+docker compose logs app                       # includes the setup code
+```
+
 ## Git workflow
 
 - `main` must always build and pass tests. Don't commit to it directly; create a short-lived branch from an up-to-date `main`.
@@ -61,9 +68,9 @@ Keep TypeScript on 5.9: `openapi-typescript` and `typescript-eslint` don't suppo
 - Delete the branch after it is merged.
 - Never edit a Flyway migration that has been merged to `main`; add a new one. Check that its version number isn't already used on `main` before merging.
 
-## Planned architecture
+## Architecture
 
-Caddy (HTTPS) → one Spring Boot JAR serving both the REST API (`/api/v1`) and the built React app as static files (unknown non-API paths return `index.html`) → a SQLite file on a Docker volume. Everything is same-origin, so there is no CORS setup. In development, Vite on `:5173` proxies `/api/*` to the backend on `:8080`. Frontend API types are generated from the backend's OpenAPI spec.
+Optional Caddy (HTTPS, Compose profile `https`) → one Spring Boot JAR serving both the REST API (`/api/v1`) and the built React app as static files (unknown non-API paths return `index.html`) → a SQLite file on a Docker volume. Everything is same-origin, so there is no CORS setup. In development, Vite on `:5173` proxies `/api/*` to the backend on `:8080`. Frontend API types are generated from the backend's OpenAPI spec.
 
 The folders are `finsight-backend/` and `finsight-frontend/` (REQUIREMENTS §7.2).
 

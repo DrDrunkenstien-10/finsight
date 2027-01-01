@@ -1,0 +1,46 @@
+# Fixed, so that the volumes keep their names if the folder is renamed.
+name: finsight
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Reachable from this machine only (SEC-2). Never remove 127.0.0.1: Docker bypasses most firewalls.
+      - "127.0.0.1:${PORT:-8080}:8080"
+    environment:
+      TZ: ${TZ:-Asia/Kolkata}
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-30m}
+    volumes:
+      - app-data:/data
+    healthcheck:
+      # Public, and reads the database.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/api/v1/auth/status"]
+      interval: 30s
+      timeout: 5s
+      start_period: 2m
+      start_interval: 2s
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # Required only when the https profile is on.
+      DOMAIN: ${COMPOSE_PROFILES:+${DOMAIN:?Set DOMAIN in .env to use the https profile}}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:

@@ -14,10 +14,10 @@ Open the app and enter the code with the username and password you want. If you 
 
 ## Forgotten password
 
-Run this on the server, in the folder the app runs from and with the same `DATA_DIR`:
+Run this on the computer or server the app runs on, in the folder with `docker-compose.yml`:
 
 ```bash
-java -jar finsight-backend.jar --spring.profiles.active=reset-password
+docker compose exec app reset-password
 ```
 
 It asks for a new password and shows your username. The app can keep running; everyone who was signed in has to sign in again.

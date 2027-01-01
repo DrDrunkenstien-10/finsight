@@ -1,0 +1,8 @@
+# Only what the Dockerfile copies. In particular, never finsight-backend/data.
+*
+!finsight-backend/pom.xml
+!finsight-backend/src
+finsight-backend/src/main/resources/static
+!finsight-frontend
+finsight-frontend/node_modules
+finsight-frontend/dist

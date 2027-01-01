@@ -1,0 +1,6 @@
+# Gets a certificate for the domain and redirects HTTP to HTTPS automatically.
+# The app sends the security headers itself.
+{$DOMAIN} {
+	encode
+	reverse_proxy app:8080
+}
