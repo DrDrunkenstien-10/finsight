@@ -15,7 +15,9 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests \
 	&& mv target/finsight-backend-*.jar app.jar
 
 # Not the Alpine image: it has no ARM build for Java 17, which Apple Silicon Macs need.
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:17-jre-noble
+# The base image can be weeks behind on Ubuntu's security fixes.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 # A new volume mounted at /data takes over this folder's owner.
 RUN useradd --system --no-create-home finsight \
 	&& install -d -o finsight -g finsight -m 700 /data \
