@@ -1,5 +1,8 @@
+import { PlusIcon } from 'lucide-react'
 import { memo } from 'react'
-import type { Category } from '@/categories/categoryQueries'
+import { CategoryNameDialog } from '@/categories/CategoryNameDialog'
+import type { Category, CategoryKind } from '@/categories/categoryQueries'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { formatDate } from '@/lib/date'
@@ -23,6 +26,8 @@ interface ReviewRowProps {
   categories: Category[]
   onTick: (id: string, value: boolean) => void
   onCategory: (id: string, value: string) => void
+  /** Rejects if the category can't be saved. */
+  onNewCategory: (id: string, name: string, kind: CategoryKind) => Promise<unknown>
 }
 
 /** One payment to review. Memoised, because a statement can have hundreds. */
@@ -37,6 +42,7 @@ export const ReviewRow = memo(function ReviewRow({
   categories,
   onTick,
   onCategory,
+  onNewCategory,
 }: ReviewRowProps) {
   const { upiTransactionId: id, type, date, amount, description } = row
   const { sign, className } = amountStyles[type]
@@ -69,21 +75,38 @@ export const ReviewRow = memo(function ReviewRow({
             {formatPaise(amount)}
           </p>
         </div>
-        {categoryId !== undefined && !disabled && (
-          <NativeSelect
-            aria-label={`Category for ${name}`}
-            className="w-full max-w-xs [&>select]:h-11 [&>select]:text-base md:[&>select]:h-9 md:[&>select]:text-sm"
-            value={categoryId}
-            onChange={(event) => onCategory(id, event.target.value)}
-          >
-            {categories
-              .filter(({ kind }) => kind === type)
-              .map((category) => (
-                <NativeSelectOption key={category.id} value={category.id}>
-                  {category.name}
-                </NativeSelectOption>
-              ))}
-          </NativeSelect>
+        {type !== 'TRANSFER' && !disabled && (
+          <div className="flex gap-2">
+            <NativeSelect
+              aria-label={`Category for ${name}`}
+              className="w-full max-w-xs min-w-0 [&>select]:h-11 [&>select]:text-base md:[&>select]:h-9 md:[&>select]:text-sm"
+              value={categoryId}
+              onChange={(event) => onCategory(id, event.target.value)}
+            >
+              {categories
+                .filter(({ kind }) => kind === type)
+                .map((category) => (
+                  <NativeSelectOption key={category.id} value={category.id}>
+                    {category.name}
+                  </NativeSelectOption>
+                ))}
+            </NativeSelect>
+            <CategoryNameDialog
+              title={`Add ${type.toLowerCase()} category`}
+              submitLabel="Add category"
+              trigger={
+                <Button
+                  variant="outline"
+                  className="h-11 md:h-9"
+                  aria-label={`New category for ${name}`}
+                >
+                  <PlusIcon aria-hidden />
+                  New
+                </Button>
+              }
+              onSave={(newName) => onNewCategory(id, newName, type)}
+            />
+          </div>
         )}
       </div>
     </li>

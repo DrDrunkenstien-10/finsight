@@ -1,8 +1,9 @@
 import { TriangleAlertIcon } from 'lucide-react'
-import { type FormEvent, useCallback, useState } from 'react'
+import { type FormEvent, useCallback, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import type { Account } from '@/accounts/accountQueries'
 import { ApiError } from '@/api/client'
-import type { Category, CategoryKind } from '@/categories/categoryQueries'
+import { type Category, type CategoryKind, useCreateCategory } from '@/categories/categoryQueries'
 import { FormError } from '@/components/FormError'
 import { SelectField } from '@/components/SelectField'
 import { SubmitButton } from '@/components/SubmitButton'
@@ -29,7 +30,7 @@ interface ReviewFormProps {
 export function ReviewForm({
   preview,
   accounts,
-  categories,
+  categories: loadedCategories,
   onImported,
   onCancel,
 }: ReviewFormProps) {
@@ -45,7 +46,18 @@ export function ReviewForm({
   // Both by UPI transaction ID, and only what the user changed.
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [chosenCategories, setChosenCategories] = useState<Record<string, string>>({})
+  const [newCategories, setNewCategories] = useState<Category[]>([])
+  const { mutateAsync: createCategory } = useCreateCategory()
   const save = useImportStatement()
+
+  // With the new ones that the reloaded list doesn't have yet. Memoised for the rows.
+  const categories = useMemo(
+    () => [
+      ...loadedCategories,
+      ...newCategories.filter((created) => !loadedCategories.some(({ id }) => id === created.id)),
+    ],
+    [loadedCategories, newCategories],
+  )
 
   const onTick = useCallback(
     (id: string, value: boolean) => setTicked((current) => ({ ...current, [id]: value })),
@@ -54,6 +66,17 @@ export function ReviewForm({
   const onCategory = useCallback(
     (id: string, value: string) => setChosenCategories((current) => ({ ...current, [id]: value })),
     [],
+  )
+
+  /** Adds a category and chooses it for one row, keeping the other choices (CAT-7). */
+  const onNewCategory = useCallback(
+    async (id: string, name: string, kind: CategoryKind) => {
+      const created = await createCategory({ name, kind })
+      setNewCategories((current) => [...current, created])
+      onCategory(id, String(created.id))
+      toast.success('Category added')
+    },
+    [createCategory, onCategory],
   )
 
   const accountName = (bankAccount: string) =>
@@ -140,6 +163,7 @@ export function ReviewForm({
                     categories={categories}
                     onTick={onTick}
                     onCategory={onCategory}
+                    onNewCategory={onNewCategory}
                   />
                 ))}
               </ul>

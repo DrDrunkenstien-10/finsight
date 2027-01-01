@@ -78,7 +78,11 @@ const tick = (name: RegExp) => screen.getByRole('checkbox', { name })
 const isTicked = (name: RegExp) => tick(name).getAttribute('aria-checked') === 'true'
 const isBlocked = (name: RegExp) => tick(name).getAttribute('aria-disabled') === 'true'
 
-function open(preview: Preview | (() => Response), onImport?: (body: unknown) => Response) {
+function open(
+  preview: Preview | (() => Response),
+  onImport?: (body: unknown) => Response,
+  handlers: Parameters<typeof mockApi>[0] = {},
+) {
   const uploaded = vi.fn<(body: unknown) => void>()
   const saved = vi.fn<(body: unknown) => void>()
   const fetchMock = mockApi({
@@ -94,6 +98,7 @@ function open(preview: Preview | (() => Response), onImport?: (body: unknown) =>
       const { transactions } = body as { transactions: unknown[] }
       return onImport?.(body) ?? Response.json({ imported: transactions.length })
     },
+    ...handlers,
   })
   renderApp('/import', signedIn)
   return { uploaded, saved, fetchMock }
@@ -286,6 +291,42 @@ test('keeps the choices if saving fails', async () => {
   expect(isTicked(/Ravi/)).toBe(false)
   await userEvent.click(importButton())
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('already imported'))
+})
+
+test('creates a category for a row while reviewing', async () => {
+  const list = [...categories]
+  const { saved } = await review(previewOf([shop, ravi, self], bothBanks(1, 2)), undefined, {
+    'GET /categories': () => Response.json(list),
+    'POST /categories': (body) => {
+      const { name, kind } = body as { name: string; kind: string }
+      if (name === 'Salary') return problem(409, 'This name is already used')
+      const created = category(30 + list.length, name, kind)
+      list.unshift(created)
+      return Response.json(created, { status: 201 })
+    },
+  })
+  expect(screen.queryByRole('button', { name: /^New category for Self/ })).not.toBeInTheDocument()
+  await userEvent.selectOptions(screen.getByLabelText(/^Category for Corner Store/), 'Groceries')
+
+  await userEvent.click(screen.getByRole('button', { name: /^New category for Ravi/ }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add income category' }))
+  await userEvent.type(dialog.getByLabelText('Name'), 'Salary{Enter}')
+  expect(await dialog.findByText('This name is already used')).toBeVisible()
+  await userEvent.clear(dialog.getByLabelText('Name'))
+  await userEvent.type(dialog.getByLabelText('Name'), 'Gifts{Enter}')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+  expect(screen.getByLabelText(/^Category for Ravi/)).toHaveDisplayValue('Gifts')
+  expect(screen.getByLabelText(/^Category for Corner Store/)).toHaveDisplayValue('Groceries')
+  expect(screen.getAllByRole('option', { name: 'Gifts' })).toHaveLength(1)
+  expect(saved).not.toHaveBeenCalled()
+
+  await userEvent.click(importButton())
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce())
+  const { transactions } = saved.mock.calls[0][0] as {
+    transactions: { details: { categoryId?: number } }[]
+  }
+  expect(transactions.map(({ details }) => details.categoryId)).toEqual([10, 34, undefined])
 })
 
 test('needs an active account', async () => {
