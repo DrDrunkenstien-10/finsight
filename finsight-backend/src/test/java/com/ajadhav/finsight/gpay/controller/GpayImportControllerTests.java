@@ -23,7 +23,10 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
@@ -31,6 +34,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+@ExtendWith(OutputCaptureExtension.class)
 class GpayImportControllerTests extends IntegrationTest {
 
 	private static final String URL = "/api/v1/imports/gpay";
@@ -146,6 +150,13 @@ class GpayImportControllerTests extends IntegrationTest {
 		preview().andExpect(jsonPath("$.rows[*].alreadyImported", contains(true, false, true)))
 			// An imported transaction is never a possible duplicate as well.
 			.andExpect(jsonPath("$.rows[0].possibleDuplicateAccountIds", empty()));
+	}
+
+	@Test
+	void logsOnlyTheNumberOfImportedRows(CapturedOutput output) throws Exception {
+		importRows(match("Test Bank 1234", bank), expense("100000000001", bank)).andExpect(status().isOk());
+		assertThat(output).contains("Imported 1 transactions from Google Pay")
+			.doesNotContain("Test Bank", "100000000001", "25050", "Corner Store");
 	}
 
 	@Test

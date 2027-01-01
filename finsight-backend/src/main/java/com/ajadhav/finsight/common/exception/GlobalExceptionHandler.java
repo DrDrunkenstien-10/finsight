@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -61,8 +62,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Request refused. Reload the page and try again.");
 	}
 
-	/** Logs anything unexpected and hides the cause from the client. */
-	@ExceptionHandler(Exception.class)
+	/**
+	 * Logs anything unexpected and hides the cause from the client. Includes
+	 * failures while checking credentials, such as a database error.
+	 */
+	@ExceptionHandler({ Exception.class, AuthenticationServiceException.class })
 	public ProblemDetail handleUnexpected(Exception ex) {
 		log.error("Unexpected error", ex);
 		return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");

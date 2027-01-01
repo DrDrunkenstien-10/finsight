@@ -19,7 +19,11 @@ FROM eclipse-temurin:17-jre
 # A new volume mounted at /data takes over this folder's owner.
 RUN useradd --system --no-create-home finsight \
 	&& install -d -o finsight -g finsight -m 700 /data \
-	&& printf '#!/bin/sh\nexec java -jar /app/app.jar --spring.profiles.active=reset-password\n' > /usr/local/bin/reset-password \
+	&& printf '%s\n' '#!/bin/sh' \
+		'java -jar /app/app.jar --spring.profiles.active=reset-password || exit' \
+		'# The output of docker exec is not in the container log, so write there directly.' \
+		'echo "$(date -Iseconds) Password reset by the administrator" > /proc/1/fd/1' \
+		> /usr/local/bin/reset-password \
 	&& chmod 755 /usr/local/bin/reset-password
 COPY --from=backend /build/app.jar /app/app.jar
 ENV DATA_DIR=/data

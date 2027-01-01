@@ -20,9 +20,12 @@ import jakarta.servlet.http.Cookie;
 import java.util.Locale;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
@@ -31,6 +34,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+@ExtendWith(OutputCaptureExtension.class)
 class AuthControllerTests extends IntegrationTest {
 
 	private static final String PASSWORD = "correct horse battery";
@@ -121,6 +125,29 @@ class AuthControllerTests extends IntegrationTest {
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
 				.andExpect(jsonPath("$.detail").value("Incorrect username or password"));
 		}
+	}
+
+	@Test
+	void signInsAreLoggedWithoutCredentials(CapturedOutput output) throws Exception {
+		createUser();
+		logIn("asha", "wrong password", false).andExpect(status().isUnauthorized());
+		assertThat(output).contains("Failed sign-in from 127.0.0.1").doesNotContain("Signed in from");
+		logIn("asha", PASSWORD, false).andExpect(status().isOk());
+		assertThat(output).contains("Signed in from 127.0.0.1").doesNotContain("wrong password", PASSWORD, "asha");
+	}
+
+	@Test
+	void aBrokenDatabaseIsNotReportedAsAFailedSignIn(CapturedOutput output) throws Exception {
+		createUser();
+		jdbc.execute("ALTER TABLE app_user RENAME TO app_user_hidden");
+		try {
+			logIn("asha", PASSWORD, false).andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.detail").value("Something went wrong"));
+		}
+		finally {
+			jdbc.execute("ALTER TABLE app_user_hidden RENAME TO app_user");
+		}
+		assertThat(output).contains("Unexpected error", "no such table").doesNotContain("Failed sign-in");
 	}
 
 	@Test

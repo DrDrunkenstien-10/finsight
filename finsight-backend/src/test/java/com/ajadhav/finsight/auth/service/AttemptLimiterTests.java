@@ -13,7 +13,11 @@ import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
+@ExtendWith(OutputCaptureExtension.class)
 class AttemptLimiterTests {
 
 	private static final String IP = "203.0.113.7";
@@ -31,6 +35,19 @@ class AttemptLimiterTests {
 		clock.advance(Duration.ofMillis(500));
 		assertAllowed();
 		assertBlocked("60");
+	}
+
+	@Test
+	void logsEachWaitOnlyOnce(CapturedOutput output) {
+		failFiveTimes();
+		assertThat(output).doesNotContain("Too many attempts");
+		assertBlocked("60");
+		assertBlocked("60");
+		assertThat(output).containsOnlyOnce("Too many attempts from " + IP);
+		clock.advance(Duration.ofMinutes(1));
+		assertAllowed();
+		assertBlocked("60");
+		assertThat(output.toString().split("Too many attempts from ", -1)).hasSize(3);
 	}
 
 	@Test

@@ -23,12 +23,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Imports Google Pay statements in two steps: a preview that saves nothing, then the rows the user confirmed. */
 @Service
 public class GpayImportService {
+
+	private static final Logger log = LoggerFactory.getLogger(GpayImportService.class);
 
 	private final StatementReader reader;
 
@@ -78,6 +82,7 @@ public class GpayImportService {
 	public GpayImportResult importStatement(GpayImportRequest request) {
 		transactions.importAll(request.transactions());
 		request.matches().forEach(this::remember);
+		log.info("Imported {} transactions from Google Pay", request.transactions().size());
 		return new GpayImportResult(request.transactions().size());
 	}
 

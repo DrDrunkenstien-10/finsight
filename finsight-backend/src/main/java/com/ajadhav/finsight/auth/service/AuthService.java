@@ -12,8 +12,8 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,7 +72,7 @@ public class AuthService {
 
 	/**
 	 * Checks the credentials (AUTH-3).
-	 * @throws AuthenticationException if they are wrong, without saying which part
+	 * @throws BadCredentialsException if they are wrong, without saying which part
 	 */
 	public AppUserPrincipal logIn(LoginRequest request, String ip) {
 		limiter.acquire(ip);
@@ -82,9 +82,10 @@ public class AuthService {
 						UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()))
 				.getPrincipal();
 			limiter.clear(ip);
+			log.info("Signed in from {}", ip);
 			return principal;
 		}
-		catch (AuthenticationException ex) {
+		catch (BadCredentialsException ex) {
 			log.warn("Failed sign-in from {}", ip);
 			throw ex;
 		}
