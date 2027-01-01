@@ -71,7 +71,14 @@ function CategoryNameForm({ initialName = '', submitLabel, onSave }: CategoryNam
   })
 
   return (
-    <form noValidate onSubmit={(event) => void onSubmit(event)}>
+    <form
+      noValidate
+      onSubmit={(event) => {
+        // React also passes the event to a form around the dialog, which would submit that one too.
+        event.stopPropagation()
+        void onSubmit(event)
+      }}
+    >
       <FieldGroup>
         <FormField
           label="Name"

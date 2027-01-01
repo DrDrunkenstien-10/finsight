@@ -1,13 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { type ReactNode, useId } from 'react'
+import { PlusIcon } from 'lucide-react'
+import { type ReactNode, useId, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router'
+import { toast } from 'sonner'
 import { type Account, useAccounts } from '@/accounts/accountQueries'
-import { type Category, useCategories } from '@/categories/categoryQueries'
+import { CategoryNameDialog } from '@/categories/CategoryNameDialog'
+import {
+  type Category,
+  type CategoryKind,
+  useCategories,
+  useCreateCategory,
+} from '@/categories/categoryQueries'
 import { FormError } from '@/components/FormError'
 import { FormField } from '@/components/FormField'
 import { SelectField } from '@/components/SelectField'
 import { SubmitButton } from '@/components/SubmitButton'
+import { Button } from '@/components/ui/button'
 import {
   Field,
   FieldError,
@@ -86,9 +96,16 @@ function LoadedForm({
   onSave,
   children,
   accounts,
-  categories,
+  categories: loadedCategories,
 }: TransactionFormProps & { accounts: Account[]; categories: Category[] }) {
   const noteId = useId()
+  const createCategory = useCreateCategory()
+  const [newCategory, setNewCategory] = useState<Category>()
+  // Until the reloaded list has it.
+  const categories =
+    newCategory && !loadedCategories.some(({ id }) => id === newCategory.id)
+      ? [...loadedCategories, newCategory]
+      : loadedCategories
   const { register, control, handleSubmit, setError, setValue, getValues, formState } = useForm({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
@@ -127,6 +144,15 @@ function LoadedForm({
   const onTypeChange = (next: TransactionType) => {
     const chosen = categories.find(({ id }) => String(id) === getValues('categoryId'))
     if (next !== 'TRANSFER' && chosen && chosen.kind !== next) setValue('categoryId', '')
+  }
+
+  /** Adds a category and chooses it, keeping the rest of the form (CAT-7). */
+  const onNewCategory = async (name: string, kind: CategoryKind) => {
+    const created = await createCategory.mutateAsync({ name, kind })
+    // The dropdown can only choose an option that it already shows.
+    flushSync(() => setNewCategory(created))
+    setValue('categoryId', String(created.id), { shouldValidate: true })
+    toast.success('Category added')
   }
 
   const accountOptions = (
@@ -209,6 +235,19 @@ function LoadedForm({
             key="categoryId"
             label="Category"
             error={errors.categoryId?.message}
+            action={
+              <CategoryNameDialog
+                title={`Add ${type.toLowerCase()} category`}
+                submitLabel="Add category"
+                trigger={
+                  <Button variant="outline" className="h-11 md:h-10" aria-label="New category">
+                    <PlusIcon aria-hidden />
+                    New
+                  </Button>
+                }
+                onSave={(name) => onNewCategory(name, type)}
+              />
+            }
             {...register('categoryId')}
           >
             <NativeSelectOption value="">Choose a category</NativeSelectOption>

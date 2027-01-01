@@ -254,6 +254,61 @@ test.each([
   expect(field('Account')).toHaveDisplayValue(shown)
 })
 
+test('creates a category without leaving the form', async () => {
+  const { sent, handlers } = createHandler()
+  const list = [...categories]
+  open('/transactions/new', {
+    ...handlers,
+    'GET /categories': () => Response.json(list),
+    'POST /categories': (body) => {
+      const { name, kind } = body as Category
+      if (name === 'Salary') return problem(409, 'This name is already used')
+      const created = category(20 + list.length, name, kind)
+      list.unshift(created)
+      return Response.json(created, { status: 201 })
+    },
+  })
+  await formLoaded()
+  await chooseType('Income')
+  await userEvent.type(field('Amount (₹)'), '500')
+  await userEvent.selectOptions(field('Account'), 'SBI')
+  await press('Add transaction')
+  await waitFor(() => expect(field('Category')).toBeInvalid())
+
+  await press('New category')
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add income category' }))
+  await userEvent.type(dialog.getByLabelText('Name'), 'Salary{Enter}')
+  expect(await dialog.findByText('This name is already used')).toBeVisible()
+  await userEvent.clear(dialog.getByLabelText('Name'))
+  await userEvent.type(dialog.getByLabelText('Name'), 'Freelance{Enter}')
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(field('Category')).toHaveDisplayValue('Freelance')
+  expect(field('Category')).toBeValid()
+  expect(field('Amount (₹)')).toHaveValue('500')
+  expect(screen.getAllByRole('option', { name: 'Freelance' })).toHaveLength(1)
+
+  // The form is complete now, and saving a category must not submit it.
+  await press('New category')
+  await userEvent.type(await screen.findByLabelText('Name'), 'Royalties{Enter}')
+  await waitFor(() => expect(field('Category')).toHaveDisplayValue('Royalties'))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(sent).not.toHaveBeenCalled()
+
+  await press('Add transaction')
+  await waitFor(() =>
+    expect(sent).toHaveBeenCalledWith(expect.objectContaining({ type: 'INCOME', categoryId: 23 })),
+  )
+})
+
+test('offers no new category for a transfer', async () => {
+  open('/transactions/new')
+  await formLoaded()
+  expect(screen.getByRole('button', { name: 'New category' })).toBeVisible()
+  await chooseType('Transfer')
+  expect(screen.queryByRole('button', { name: 'New category' })).not.toBeInTheDocument()
+})
+
 test('asks for an account first', async () => {
   open('/transactions/new', { 'GET /accounts': () => Response.json([accounts[2]]) })
   expect(await screen.findByRole('link', { name: 'Go to Accounts' })).toBeVisible()

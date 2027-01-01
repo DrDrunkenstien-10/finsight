@@ -129,6 +129,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | CAT-4 | A category in use cannot be deleted until its transactions are moved to another category of the same kind; the delete dialog offers this. | Must |
 | CAT-5 | An **Uncategorised** category of each kind always exists and cannot be deleted. | Must |
 | CAT-6 | Category names are unique within each kind. | Must |
+| CAT-7 | Users can create a category while adding or editing a transaction. It is selected at once, and what they have already entered is kept. | Should |
 
 ### 4.5 Dashboard (DASH)
 
