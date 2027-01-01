@@ -243,6 +243,7 @@ The layout was checked against a real statement from November 2026, which had on
 | MNT-2 | Backend business logic (balances, savings rate, Google Pay statement parsing, duplicate detection) has unit tests. API endpoints have integration tests. |
 | MNT-3 | Code is in one repository with separate `finsight-backend/` and `finsight-frontend/` folders. |
 | MNT-4 | The project builds and runs with a single `docker compose up` command. |
+| MNT-5 | Every change is tested, built and scanned for vulnerabilities automatically before it is merged. |
 
 ---
 
@@ -288,6 +289,7 @@ The layout was checked against a real statement from November 2026, which had on
 |---|---|
 | Containers | Docker, Docker Compose |
 | Reverse proxy and HTTPS (optional) | Caddy (automatic Let's Encrypt certificates) |
+| Continuous integration | GitHub Actions, Trivy, CodeQL, Dependabot |
 
 ---
 
@@ -322,6 +324,7 @@ The layout was checked against a real statement from November 2026, which had on
 ### 7.2 Repository layout
 ```
 finsight/
+├── .github/             CI workflow and Dependabot
 ├── docs/
 ├── finsight-backend/             Spring Boot (Maven)
 ├── finsight-frontend/            React + Vite
