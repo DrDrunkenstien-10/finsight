@@ -142,6 +142,7 @@ Requirement priorities: **Must** = required for v1 release, **Should** = expecte
 | DASH-5 | A chart shows spending by category for the selected period. Each category links to its transactions in that period. | Must |
 | DASH-6 | A chart shows monthly income vs. expenses for the last 12 months. | Must |
 | DASH-8 | A list shows the 5–10 most recent transactions. | Should |
+| DASH-10 | Until the user has an account, the dashboard shows a welcome instead, with actions to add the first account or restore a backup. After that, and until there is a transaction, it also suggests adding one or importing a Google Pay statement. | Should |
 
 ### 4.6 Backup, restore and export (DATA)
 

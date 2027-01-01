@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { useAccounts } from '@/accounts/accountQueries'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
 import { formatPaise } from '@/lib/money'
@@ -8,11 +9,42 @@ import { LoadError } from '@/transactions/LoadError'
 import { CategorySpending } from './CategorySpending'
 import { type Summary, useSummary } from './dashboardQueries'
 import { MonthlyOverview } from './MonthlyOverview'
+import { NextSteps } from './NextSteps'
 import { readPeriod } from './period'
 import { PeriodSelector } from './PeriodSelector'
 import { RecentTransactions } from './RecentTransactions'
+import { WelcomeCard } from './WelcomeCard'
 
 export function DashboardPage() {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const wasWelcoming = useRef(false)
+  const { data: accounts, isPending, failureCount } = useAccounts()
+  const welcoming = accounts?.length === 0
+  // A failure to load the accounts doesn't hold up the figures.
+  const undecided = isPending && failureCount === 0
+
+  useEffect(() => {
+    // The button that had the focus is gone with the welcome.
+    if (wasWelcoming.current && !welcoming) headingRef.current?.focus()
+    wasWelcoming.current = welcoming
+  }, [welcoming])
+
+  return (
+    <>
+      <title>Dashboard · Finsight</title>
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className="mb-6 text-2xl font-semibold tracking-tight outline-none"
+      >
+        Dashboard
+      </h1>
+      {undecided ? <Spinner className="size-6" /> : welcoming ? <WelcomeCard /> : <Overview />}
+    </>
+  )
+}
+
+function Overview() {
   const [params] = useSearchParams()
   const period = readPeriod(params)
   const {
@@ -27,10 +59,9 @@ export function DashboardPage() {
 
   return (
     <>
-      <title>Dashboard · Finsight</title>
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight">Dashboard</h1>
       <PeriodSelector period={period} />
       <div className="grid gap-4">
+        <NextSteps />
         {summary ? (
           <div className={outdated}>
             <SummaryCards summary={summary} />

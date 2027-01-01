@@ -17,6 +17,15 @@ const summary: Omit<Summary, 'range'> = {
     { categoryId: 12, name: 'DTH', amount: 1000 },
   ],
 }
+const account = {
+  id: 1,
+  name: 'SBI',
+  type: 'BANK',
+  openingBalance: 0,
+  balance: 0,
+  archived: false,
+  transactionCount: 0,
+}
 const nothing = { netWorth: 0, income: 0, expenses: 0, savingsRate: null, spendingByCategory: [] }
 
 const totals: MonthlyTotals[] = Array.from({ length: 12 }, (_, index) => ({
@@ -45,7 +54,7 @@ const DECEMBER = summaryOf('2026-12-01', '2026-12-31')
 function open(path = '/', handlers: Parameters<typeof mockApi>[0] = {}) {
   const fetchMock = mockApi({
     'GET /auth/status': () => Response.json(signedIn),
-    'GET /accounts': () => Response.json([]),
+    'GET /accounts': () => Response.json([account]),
     'GET /categories': () => Response.json([]),
     [DECEMBER]: () => Response.json(summary),
     'GET /dashboard/monthly-totals': () => Response.json(totals),
@@ -123,6 +132,7 @@ test('changes the period through the URL', async () => {
   })
   const search = () => router.state.location.search
 
+  await screen.findByLabelText('Period')
   await choosePeriod('Last month')
   await waitFor(async () => expect(await figure('Income')).toHaveTextContent('₹1.00'))
   expect(search()).toBe('?period=last-month')
@@ -169,6 +179,44 @@ test('shows the monthly totals as a table too', async () => {
   expect(rows[12]).toHaveTextContent('Dec 2026₹10,000.00₹2,500.00')
 })
 
+test('welcomes a new user until the first account is added', async () => {
+  const accounts: unknown[] = []
+  open('/', {
+    [DECEMBER]: () => Response.json(nothing),
+    'GET /transactions?size=5': () => page([]),
+    'GET /accounts': () => Response.json(accounts),
+    'POST /accounts': () => {
+      accounts.push(account)
+      return Response.json(account, { status: 201 })
+    },
+  })
+  expect(await screen.findByRole('heading', { name: 'Welcome to Finsight' })).toBeVisible()
+  expect(screen.queryByText('Net worth')).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Restore a backup' })).toHaveAttribute(
+    'href',
+    '/settings',
+  )
+
+  await userEvent.click(screen.getByRole('button', { name: 'Add your first account' }))
+  await userEvent.type(await screen.findByLabelText('Name'), 'SBI{Enter}')
+
+  expect(await figure('Net worth')).toBeVisible()
+  expect(screen.queryByText('Welcome to Finsight')).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Dashboard' })).toHaveFocus())
+  expect(await screen.findByRole('link', { name: 'Add your first transaction' })).toBeVisible()
+})
+
+test('shows the figures if the accounts fail to load', async () => {
+  open('/', { 'GET /accounts': () => problem(500, 'Something went wrong') })
+  expect(await figure('Net worth')).toHaveTextContent('₹1,15,500.00')
+})
+
+test('suggests next steps only until there is a transaction', async () => {
+  open()
+  expect(await screen.findByRole('list', { name: 'Recent transactions' })).toBeVisible()
+  expect(screen.queryByText('Next, add your transactions')).not.toBeInTheDocument()
+})
+
 test('explains what is missing on a new install', async () => {
   open('/', {
     [DECEMBER]: () => Response.json(nothing),
@@ -179,7 +227,11 @@ test('explains what is missing on a new install', async () => {
   expect(await figure('Savings rate')).toHaveTextContent('—')
   expect(screen.getByText('No spending in this period.')).toBeVisible()
   expect(await screen.findByText('No income or expenses in the last 12 months.')).toBeVisible()
-  expect(await screen.findByText(/^No transactions yet/)).toBeVisible()
+  expect(await screen.findByText('No transactions yet.')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Import a Google Pay statement' })).toHaveAttribute(
+    'href',
+    '/import',
+  )
 })
 
 test('a section that fails to load can be retried on its own', async () => {

@@ -21,11 +21,7 @@ export function RecentTransactions() {
     )
   }
   if (data.items.length === 0) {
-    return (
-      <p className="px-4 text-muted-foreground">
-        No transactions yet. Add your first one to start tracking your money.
-      </p>
-    )
+    return <p className="px-4 text-muted-foreground">No transactions yet.</p>
   }
   return (
     <ul aria-label="Recent transactions" className="divide-y border-t">
