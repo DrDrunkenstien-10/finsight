@@ -1,0 +1,65 @@
+# Minor and patch updates share one pull request per ecosystem; major updates get their own.
+# The cooldown avoids releases that turn out to be compromised. It doesn't delay security updates.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /finsight-backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      maven:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /finsight-frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        update-types: [minor, patch]
+    ignore:
+      # openapi-typescript and typescript-eslint need 5.9 (see CLAUDE.md).
+      - dependency-name: typescript
+        versions: [">=6"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      docker:
+        update-types: [minor, patch]
+    ignore:
+      # Node 24 and Java 17 are deliberate. The Java version in the maven tag is a suffix, which Dependabot keeps.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: maven
+        update-types: [version-update:semver-major]
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      docker-compose:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        update-types: [minor, patch]
