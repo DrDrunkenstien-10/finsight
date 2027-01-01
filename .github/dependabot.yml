@@ -25,6 +25,9 @@ updates:
       # openapi-typescript and typescript-eslint need 5.9 (see CLAUDE.md).
       - dependency-name: typescript
         versions: [">=6"]
+      # Matches the Node version the app is built with.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker
     directory: /
@@ -36,11 +39,11 @@ updates:
       docker:
         update-types: [minor, patch]
     ignore:
-      # Node 24 and Java 17 are deliberate. The Java version in the maven tag is a suffix, which Dependabot keeps.
+      # Node 24 and Java 17 are deliberate.
       - dependency-name: node
         update-types: [version-update:semver-major]
+      # All updates, because Dependabot also changes the Java version in this tag. Its 3.10 already gets patches.
       - dependency-name: maven
-        update-types: [version-update:semver-major]
       - dependency-name: eclipse-temurin
         update-types: [version-update:semver-major]
 
